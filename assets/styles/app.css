@@ -207,6 +207,22 @@ button[type="submit"]:hover {
     border-radius: 5px;
 }
 
+
+/*      here are the cards for the home page (Apero and Meetup)     */
+.card-home {
+    min-height: 180px;
+}
+
+.event-card-img {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+}
+
+.event-card-text {
+    text-underline: none;
+}
+
 /* -------------------------------------- Etoile -------------------------------------------- */
 
 .btn-secondary {
@@ -247,17 +263,20 @@ button[type="submit"]:hover {
     position: relative;
 }
 
-.red-box {
-    background-color: var(--dark-red-bg);
-    color: #ffffff;
+.white-box {
+    background-color: white;
+    color: #0a0a0a;
     border-radius: 30px;
+
     padding: 2.5rem;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    box-shadow:
+        inset 0 2px 18px #610404;,
+        0 8px 20px rgba(0, 0, 0, 0.15);
     font-size: 1.2rem;
     line-height: 1.6;
 }
 
-.red-box a {
+.white-box a {
     color: #ffffff;
     text-decoration: underline;
     font-weight: bold;
