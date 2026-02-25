@@ -43,60 +43,60 @@ security:
     # Easy way to control access for large sections of your site
     # Note: Only the *first* access control that matches will be used
     access_control:
-        # Pages publiques
+        # Public pages
         - { path: ^/(login|register|reset-password), roles: PUBLIC_ACCESS }
 
-        # API publiques (à revoir)
+        # Public API (to review)
         - { path: ^/event/api, roles: PUBLIC_ACCESS }
 
-        # Consultation des events
+        # Public event browsing
         - { path: ^/event$, roles: PUBLIC_ACCESS }
         - { path: ^/event/\d+$, roles: PUBLIC_ACCESS }
         - { path: ^/event/calendar, roles: PUBLIC_ACCESS }
         - { path: ^/event/map, roles: PUBLIC_ACCESS }
 
-        # Inscription/désinscription
+        # Event registration / unregistration
         - { path: ^/event/\d+/(register|unregister), roles: ROLE_USER }
 
-        # Gestion des events
+        # Event management
         - { path: ^/event/(create|\d+/update|\d+/delete), roles: ROLE_ORGANISER }
 
-        # Laisser un avis
+        # Submit feedback
         - { path: ^/event/\d+/feedback$, roles: ROLE_USER }
 
-        # Supprimer un avis
+        # Delete feedback
         - { path: ^/feedback/\d+/delete$, roles: ROLE_USER }
 
-        # Créer un forum
+        # Create a forum topic
         - { path: ^/forum/new$, roles: ROLE_USER }
 
-        # Répondre à un forum
+        # Reply to a forum topic
         - { path: ^/forum/\d+$, roles: ROLE_USER, methods: [ POST ] }
 
-        # Liste des membres (admin)
+        # Member list (Admin only)
         - { path: ^/member$, roles: ROLE_ADMIN }
 
-        # Voir son compte
+        # View own account
         - { path: ^/member/\d+$, roles: ROLE_USER, methods: [ GET ] }
 
-        # Modifier son compte
+        # Edit own account
         - { path: ^/member/\d+/edit$, roles: ROLE_USER }
 
-        # Changer son mot de passe
+        # Change password
         - { path: ^/member/\d+/change-password$, roles: ROLE_USER }
 
-        # Supprimer son compte
+        # Delete own account
         - { path: ^/member/\d+/delete$, roles: ROLE_USER }
 
-        # Signaler un post(réponse à un forum)
+        # Report a post (forum reply)
         - { path: ^/post/\d+/report$, roles: ROLE_USER }
 
-        # Gestion des sponsors
+        # Sponsor management
         - { path: ^/sponsor/new$, roles: ROLE_ORGANISER }
         - { path: ^/sponsor/\d+/edit$, roles: ROLE_ORGANISER }
         - { path: ^/sponsor/\d+/delete$, roles: ROLE_ORGANISER }
 
-        # Admin
+        # Admin area
         - { path: ^/admin, roles: ROLE_ADMIN }
         # - { path: ^/profile, roles: ROLE_USER }
 
