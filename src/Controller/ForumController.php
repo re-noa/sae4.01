@@ -12,7 +12,6 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/forum')]
 class ForumController extends AbstractController
@@ -26,7 +25,6 @@ class ForumController extends AbstractController
     }
 
     #[Route('/new', name: 'app_forum_new', methods: ['GET', 'POST'])]
-    #[IsGranted('ROLE_USER')]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
         $topic = new ForumTopic();
@@ -54,7 +52,7 @@ class ForumController extends AbstractController
         $form = $this->createForm(ForumPostType::class, $post);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid() && $this->getUser()) {
+        if ($form->isSubmitted() && $form->isValid()) {
             $post->setAuthor($this->getUser());
             $post->setTopic($topic);
             $entityManager->persist($post);

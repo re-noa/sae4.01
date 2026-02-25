@@ -14,7 +14,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class EventController extends AbstractController
 {
@@ -64,16 +63,6 @@ final class EventController extends AbstractController
     {
         $user = $this->getUser();
 
-        // Vérifier si l'utilisateur est connecté
-        if (!$user) {
-            return $this->redirectToRoute('app_event_show', ['id' => $event->getId()]);
-        }
-
-        // Vérifier s'il s'agit bien d'un Member ou Organiser
-        if (!$user instanceof \App\Entity\Member) {
-            throw $this->createAccessDeniedException('Utilisateur invalide.');
-        }
-
         // Vérifier si membre déjà inscrit
         $existing = $regRepo->findOneBy([
             'event' => $event,
@@ -107,11 +96,6 @@ final class EventController extends AbstractController
     {
         $user = $this->getUser();
 
-        // Vérifie que l'utilisateur est connecté et valide
-        if (!$user instanceof \App\Entity\Member) {
-            return $this->redirectToRoute('app_event_show', ['id' => $event->getId()]);
-        }
-
         // Cherche si une inscription existe déjà
         $registration = $regRepo->findOneBy([
             'event' => $event,
@@ -127,7 +111,6 @@ final class EventController extends AbstractController
         return $this->redirectToRoute('app_event_show', ['id' => $event->getId()]);
     }
 
-    #[IsGranted('ROLE_ORGANISER')]
     #[Route('/event/{id}/update',
         requirements: ['id' => '\d+'])]
     public function update(
@@ -152,7 +135,6 @@ final class EventController extends AbstractController
         );
     }
 
-    #[IsGranted('ROLE_ORGANISER')]
     #[Route('/event/create')]
     public function create(
         Request $request,
@@ -177,7 +159,6 @@ final class EventController extends AbstractController
         );
     }
 
-    #[IsGranted('ROLE_ORGANISER')]
     #[Route('/event/{id}/delete',
         requirements: ['id' => '\d+'])]
     public function delete(

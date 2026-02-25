@@ -1,9 +1,7 @@
 security:
     role_hierarchy:
         ROLE_ORGANISER: ROLE_USER
-
         ROLE_ADMIN: ROLE_ORGANISER
-
 
     # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
     password_hashers:
@@ -45,6 +43,60 @@ security:
     # Easy way to control access for large sections of your site
     # Note: Only the *first* access control that matches will be used
     access_control:
+        # Pages publiques
+        - { path: ^/(login|register|reset-password), roles: PUBLIC_ACCESS }
+
+        # API publiques (à revoir)
+        - { path: ^/event/api, roles: PUBLIC_ACCESS }
+
+        # Consultation des events
+        - { path: ^/event$, roles: PUBLIC_ACCESS }
+        - { path: ^/event/\d+$, roles: PUBLIC_ACCESS }
+        - { path: ^/event/calendar, roles: PUBLIC_ACCESS }
+        - { path: ^/event/map, roles: PUBLIC_ACCESS }
+
+        # Inscription/désinscription
+        - { path: ^/event/\d+/(register|unregister), roles: ROLE_USER }
+
+        # Gestion des events
+        - { path: ^/event/(create|\d+/update|\d+/delete), roles: ROLE_ORGANISER }
+
+        # Laisser un avis
+        - { path: ^/event/\d+/feedback$, roles: ROLE_USER }
+
+        # Supprimer un avis
+        - { path: ^/feedback/\d+/delete$, roles: ROLE_USER }
+
+        # Créer un forum
+        - { path: ^/forum/new$, roles: ROLE_USER }
+
+        # Répondre à un forum
+        - { path: ^/forum/\d+$, roles: ROLE_USER, methods: [ POST ] }
+
+        # Liste des membres (admin)
+        - { path: ^/member$, roles: ROLE_ADMIN }
+
+        # Voir son compte
+        - { path: ^/member/\d+$, roles: ROLE_USER, methods: [ GET ] }
+
+        # Modifier son compte
+        - { path: ^/member/\d+/edit$, roles: ROLE_USER }
+
+        # Changer son mot de passe
+        - { path: ^/member/\d+/change-password$, roles: ROLE_USER }
+
+        # Supprimer son compte
+        - { path: ^/member/\d+/delete$, roles: ROLE_USER }
+
+        # Signaler un post(réponse à un forum)
+        - { path: ^/post/\d+/report$, roles: ROLE_USER }
+
+        # Gestion des sponsors
+        - { path: ^/sponsor/new$, roles: ROLE_ORGANISER }
+        - { path: ^/sponsor/\d+/edit$, roles: ROLE_ORGANISER }
+        - { path: ^/sponsor/\d+/delete$, roles: ROLE_ORGANISER }
+
+        # Admin
         - { path: ^/admin, roles: ROLE_ADMIN }
         # - { path: ^/profile, roles: ROLE_USER }
 
