@@ -25,40 +25,60 @@
         <div class="row">
             {% for sponsor in sponsors %}
                 <div class="col-md-6 col-lg-4 mb-4">
-                    <div class="card h-100 shadow-theme hover-card border-0">
-                        <div class="card-body text-center p-4 d-flex flex-column">
 
-                            <div class="logo-container-list mb-4 mx-auto">
-                                {% if sponsor.logo %}
-                                    <img src="{{ path('app_sponsor_logo', {id: sponsor.id}) }}"
-                                         alt="Logo de {{ sponsor.name }}"
-                                         class="img-fluid p-2 sponsor-logo-fit">
-                                {% else %}
-                                    <img src="{{ asset('img/default.png') }}"
-                                         alt="Logo par défaut"
-                                         class="img-fluid p-2 sponsor-logo-fit">
+                    <a href="{{ path('app_sponsor_show', {id: sponsor.id}) }}"
+                       class="text-decoration-none">
+
+                        <div class="card h-100 shadow-theme hover-card border-0 clickable-card">
+                            <div class="card-body text-center p-4 d-flex flex-column">
+
+                                <div class="logo-container-list mb-4 mx-auto">
+                                    {% if sponsor.logo %}
+                                        <img src="{{ path('app_sponsor_logo', {id: sponsor.id}) }}"
+                                             alt="Logo de {{ sponsor.name }}"
+                                             class="img-fluid p-2 sponsor-logo-fit">
+                                    {% else %}
+                                        <img src="{{ asset('img/default.png') }}"
+                                             alt="Logo par défaut"
+                                             class="img-fluid p-2 sponsor-logo-fit">
+                                    {% endif %}
+                                </div>
+
+                                <h3 class="card-title text-primary-red mb-2">
+                                    {{ sponsor.name }}
+                                </h3>
+
+                                {% if sponsor.city %}
+                                    <p class="text-muted mb-4">
+                            <span class="material-symbols-outlined align-middle">
+                                distance
+                            </span>
+                                        {{ sponsor.city }}
+                                    </p>
                                 {% endif %}
-                            </div>
 
-                            <h3 class="card-title text-primary-red mb-2">{{ sponsor.name }}</h3>
+                                <div class="mt-auto d-flex justify-content-center gap-2 flex-wrap">
+                                    {% if is_granted('ROLE_ORGANISER') %}
+                                        <a href="{{ path('app_sponsor_edit', {id: sponsor.id}) }}"
+                                           class="btn btn-outline-primary rounded-pill px-3 d-flex align-items-center gap-1">
+                                            <span class="material-symbols-outlined">edit</span>
+                                            Modifier
+                                        </a>
 
-                            {% if sponsor.city %}
-                                <p class="text-muted mb-4">
-                                    <span class="material-symbols-outlined material-icon"
-                                        >distance</span>
-                                    {{ sponsor.city }}
-                                </p>
-                            {% endif %}
-
-                            <div class="mt-auto">
-                                <a href="{{ path('app_sponsor_show', {id: sponsor.id}) }}"
-                                   class="btn btn-outline-danger rounded-pill px-4"
-                                    >Voir les détails
-                                </a>
+                                        <a href="{{ path('app_sponsor_delete', {id: sponsor.id}) }}"
+                                           class="btn btn-outline-danger rounded-pill px-3 d-flex align-items-center gap-1">
+                                            <span class="material-symbols-outlined">delete</span>
+                                            Supprimer
+                                        </a>
+                                    {% endif %}
+                                </div>
                             </div>
                         </div>
-                    </div>
+
+                    </a>
+
                 </div>
+
             {% else %}
                 <div class="col-12 text-center">
                     <p class="lead text-muted">Aucun sponsor pour le moment.</p>

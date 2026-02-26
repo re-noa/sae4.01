@@ -18,34 +18,59 @@
         <div class="row">
             {% for topic in topics %}
                 <div class="col-md-6 col-lg-4 mb-4">
-                    <div class="card h-100 shadow-theme hover-card border-0">
-                        <div class="card-body text-center p-4 d-flex flex-column">
-                            <h3 class="card-title text-primary-red mb-3">{{ topic.title }}</h3>
-                            <p>
-                            <span class="material-symbols-outlined" style="vertical-align: middle;">calendar_month</span>
-                            {{ topic.createdAt ? topic.createdAt|date('d/m/Y H:i') : '' }}
-                            </p>
-                            <p class="mb-1">{{ topic.content|slice(0, 100) }}...</p>
-                            <p class="fw-bold m-3">
-                                <span class="material-symbols-outlined" style="vertical-align: middle;">article_person</span>
-                                <span class="text-uppercase">{{ topic.author.lastname }}</span>
-                                <span>{{ topic.author.firstname }}</span>
-                            </p>
-                            <div class="mt-3">
-                                <a href="{{ path('app_forum_show', {id: topic.id}) }}" class="btn btn-outline-danger rounded-pill px-4">
-                                    Voir la discussion
-                                </a>
-                                <p class="mb-3 text-muted">
-                                    <span class="material-symbols-outlined" style="vertical-align: middle; font-size: 18px;">forum</span>
-                                    {{ topic.posts|length }} {{ topic.posts|length > 1 ? 'réponses' : 'réponse' }}
+
+                    <a href="{{ path('app_forum_show', {id: topic.id}) }}" class="text-decoration-none">
+                        <div class="card h-100 shadow-theme hover-card border-0 clickable-card">
+                            <div class="card-body text-center p-4 d-flex flex-column">
+
+                                <h3 class="card-title text-primary-red mb-3">
+                                    {{ topic.title }}
+                                </h3>
+
+                                <p>
+                        <span class="material-symbols-outlined align-middle">
+                            calendar_month
+                        </span>
+                                    {{ topic.createdAt ? topic.createdAt|date('d/m/Y H:i') : '' }}
                                 </p>
+
+                                <p class="mb-1">
+                                    {{ topic.content|slice(0, 100) }}...
+                                </p>
+
+                                <p class="fw-bold m-3">
+                        <span class="material-symbols-outlined align-middle">
+                            article_person
+                        </span>
+                                    <span class="text-uppercase">
+                            {{ topic.author.lastname }}
+                        </span>
+                                    <span>
+                            {{ topic.author.firstname }}
+                        </span>
+                                </p>
+
+                                <div class="mt-auto">
+                                    <p class="mb-0 text-muted">
+                            <span class="material-symbols-outlined align-middle" style="font-size: 18px;">
+                                forum
+                            </span>
+                                        {{ topic.posts|length }}
+                                        {{ topic.posts|length > 1 ? 'réponses' : 'réponse' }}
+                                    </p>
+                                </div>
+
                             </div>
                         </div>
-                    </div>
+                    </a>
+
                 </div>
+
             {% else %}
                 <div class="col-12 text-center">
-                    <p class="lead text-muted">Aucun sujet pour le moment. Soyez le premier à en créer un </p>
+                    <p class="lead text-muted">
+                        Aucun sujet pour le moment. Soyez le premier à en créer un
+                    </p>
                 </div>
             {% endfor %}
         </div>
