@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\FeedbackRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: FeedbackRepository::class)]
 class Feedback
@@ -18,6 +19,8 @@ class Feedback
     private ?\DateTime $date = null;
 
     #[ORM\Column]
+    #[Assert\NotBlank(message: "La note est obligatoire.")]
+    #[Assert\Range(notInRangeMessage: "La note doit être entre {{ min }} et {{ max }}.", min: 1, max: 5)]
     private ?int $grade = null;
 
     #[ORM\Column(length: 255)]
