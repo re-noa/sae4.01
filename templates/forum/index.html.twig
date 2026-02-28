@@ -13,6 +13,19 @@
                     </a>
                 {% endif %}
             </div>
+            <div class="mb-4">
+                <a href="{{ path('app_forum_index') }}"
+                   class="btn btn-sm {{ not currentCategory ? 'btn-danger' : 'btn-outline-danger' }}">
+                    Toutes
+                </a>
+
+                {% for category in categories %}
+                    <a href="{{ path('app_forum_index', {category: category.id}) }}"
+                       class="btn btn-sm {{ currentCategory == category.id ? 'btn-danger' : 'btn-outline-danger' }}">
+                        {{ category.name }}
+                    </a>
+                {% endfor %}
+            </div>
         </div>
 
         <div class="row">
@@ -22,7 +35,9 @@
                     <a href="{{ path('app_forum_show', {id: topic.id}) }}" class="text-decoration-none">
                         <div class="card h-100 shadow-theme hover-card border-0 clickable-card">
                             <div class="card-body text-center p-4 d-flex flex-column">
-
+                                <span class="badge bg-{{ topic.category.color ?? 'secondary' }} mb-2">
+                                    {{ topic.category.name }}
+                                </span>
                                 <h3 class="card-title text-primary-red mb-3">
                                     {{ topic.title }}
                                 </h3>

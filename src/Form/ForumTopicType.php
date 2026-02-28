@@ -9,6 +9,8 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use App\Entity\ForumCategory;
 
 class ForumTopicType extends AbstractType
 {
@@ -22,6 +24,12 @@ class ForumTopicType extends AbstractType
                         'message' => 'Veuillez entrer un titre',
                     ]),
                 ],
+            ])
+            ->add('category', EntityType::class, [
+                'class' => ForumCategory::class,
+                'choice_label' => 'name',
+                'label' => 'Catégorie',
+                'placeholder' => 'Choisir une catégorie',
             ])
             ->add('content', TextareaType::class, [
                 'label' => 'Message',
