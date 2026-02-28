@@ -2,6 +2,7 @@
 
 namespace App\DataFixtures;
 
+use App\Factory\ForumCategoryFactory;
 use App\Factory\ForumPostFactory;
 use App\Factory\ForumTopicFactory;
 use App\Factory\MemberFactory;
@@ -11,12 +12,15 @@ use Doctrine\Persistence\ObjectManager;
 
 class ForumFixtures extends Fixture implements DependentFixtureInterface
 {
+
+
     public function load(ObjectManager $manager): void
     {
         // Créer 20 sujets de discussion liés à des membres existants aléatoires
         ForumTopicFactory::createMany(20, function () {
             return [
                 'author' => MemberFactory::random(),
+                'category' => ForumCategoryFactory::random(),
             ];
         });
 
@@ -33,6 +37,7 @@ class ForumFixtures extends Fixture implements DependentFixtureInterface
     {
         return [
             MemberFixtures::class,
+            ForumCategoryFixtures::class,
         ];
     }
 }

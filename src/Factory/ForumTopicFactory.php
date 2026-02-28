@@ -36,6 +36,7 @@ final class ForumTopicFactory extends PersistentObjectFactory
             'content' => self::faker()->paragraphs(3, true),
             'createdAt' => \DateTimeImmutable::createFromMutable(self::faker()->dateTimeBetween('-1 year', 'now')),
             'title' => self::faker()->sentence(),
+            'category' => ForumCategoryFactory::random(),
         ];
     }
 }

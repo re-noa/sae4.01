@@ -3,6 +3,7 @@
 namespace App\DataFixtures;
 
 use App\Factory\EventFactory;
+use App\Factory\ForumCategoryFactory;
 use App\Factory\MemberFactory;
 use App\Factory\SponsorFactory;
 use Doctrine\Bundle\FixturesBundle\Fixture;
