@@ -1,0 +1,30 @@
+{
+    "dev c++": [
+        {
+            "title": "Problème de segmentation fault avec un pointeur",
+            "content": "Je rencontre une erreur de segmentation lorsque j'utilise un pointeur dynamique..."
+        },
+        {
+            "title": "std::vector ou tableau natif ?",
+            "content": "Quelle est la meilleure pratique entre std::vector et un tableau classique ?"
+        }
+    ],
+    "dev php": [
+        {
+            "title": "Problème de relation ManyToOne avec Doctrine",
+            "content": "Je n'arrive pas à persister correctement mon entité liée..."
+        }
+    ],
+    "dev web": [
+        {
+            "title": "Problème de state en React",
+            "content": "Mon composant ne se met pas à jour après un setState..."
+        }
+    ],
+    "question": [
+        {
+            "title": "Quel langage backend apprendre en 2026 ?",
+            "content": "Je débute en développement et j'hésite entre PHP, Node et Java."
+        }
+    ]
+}
