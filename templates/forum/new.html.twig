@@ -1,16 +1,23 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Nouveau Sujet{% endblock %}
+{% block title %}Création d'un sujet{% endblock %}
 
 {% block main %}
-    <div class="container mt-4">
-        <h1>Créer un nouveau sujet</h1>
-
-        {{ form_start(form) }}
-            {{ form_widget(form) }}
-            <button class="btn btn-success mt-3">{{ button_label|default('Créer') }}</button>
-        {{ form_end(form) }}
-
-        <a href="{{ path('app_forum_index') }}" class="btn btn-link mt-3">Retour à la liste</a>
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow-sm">
+                    <div class="card-header text-white" style="background-color: var(--primary-red);">
+                        <h1 class="h3 mb-0">Création d'un sujet</h1>
+                    </div>
+                    <div class="card-body">
+                        {{ include('forum/_form.html.twig', {
+                            form: form,
+                            submit_label: 'Créer le sujet'
+                        }, with_context: false) }}
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 {% endblock %}
