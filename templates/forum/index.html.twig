@@ -34,45 +34,39 @@
 
                     <a href="{{ path('app_forum_show', {id: topic.id}) }}" class="text-decoration-none">
                         <div class="card h-100 shadow-theme hover-card border-0 clickable-card">
-                            <div class="card-body text-center p-4 d-flex flex-column">
-                                <span class="badge bg-{{ topic.category.color ?? 'secondary' }} mb-2">
+                            <div class="card-body p-4 d-flex flex-column">
+
+                                <span class="badge bg-{{ topic.category.color ?? 'secondary' }} mb-2 align-self-center">
                                     {{ topic.category.name }}
                                 </span>
-                                <h3 class="card-title text-primary-red mb-3">
-                                    {{ topic.title }}
-                                </h3>
 
-                                <p>
-                        <span class="material-symbols-outlined align-middle">
-                            calendar_month
-                        </span>
+                                <h5 class="card-title text-primary-red text-center mb-2 text-truncate-2">
+                                    {{ topic.title }}
+                                </h5>
+
+                                <p class="text-center small text-muted mb-2">
+                                    <span class="material-symbols-outlined align-middle">calendar_month</span>
                                     {{ topic.createdAt ? topic.createdAt|date('d/m/Y H:i') : '' }}
                                 </p>
 
-                                <p class="mb-1">
-                                    {{ topic.content|slice(0, 100) }}...
-                                </p>
+                                <div class="description-fixed text-center mb-3">
+                                    {{ topic.content|slice(0, 120) }}...
+                                </div>
 
-                                <p class="fw-bold m-3">
-                        <span class="material-symbols-outlined align-middle">
-                            article_person
-                        </span>
+                                <div class="author-fixed text-center fw-bold">
+                                    <span class="material-symbols-outlined align-middle">article_person</span>
                                     <span class="text-uppercase">
-                            {{ topic.author.lastname }}
-                        </span>
-                                    <span>
-                            {{ topic.author.firstname }}
-                        </span>
-                                </p>
+                                        {{ topic.author.lastname }}
+                                    </span>
+                                    {{ topic.author.firstname }}
+                                </div>
 
-                                <div class="mt-auto">
-                                    <p class="mb-0 text-muted">
-                            <span class="material-symbols-outlined align-middle" style="font-size: 18px;">
-                                forum
-                            </span>
-                                        {{ topic.posts|length }}
-                                        {{ topic.posts|length > 1 ? 'réponses' : 'réponse' }}
-                                    </p>
+                                <div class="mt-auto text-center text-muted small pt-3">
+                                    <span class="material-symbols-outlined align-middle" style="font-size: 18px;">
+                                        forum
+                                    </span>
+                                    {{ topic.posts|length }}
+                                    {{ topic.posts|length > 1 ? 'réponses' : 'réponse' }}
                                 </div>
 
                             </div>

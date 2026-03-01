@@ -827,3 +827,33 @@ a.fc-daygrid-day-number:hover {
     border-color: var(--primary-red) !important;
     color: #ffffff !important;
 }
+
+
+.clickable-card {
+    height: 100%;
+}
+
+.card-body {
+    height: 100%;
+}
+
+.text-truncate-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 48px;
+}
+
+.description-fixed {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-height: 72px;
+}
+
+.author-fixed {
+    min-height: 40px;
+}
