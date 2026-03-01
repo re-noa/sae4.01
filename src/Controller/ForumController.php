@@ -33,7 +33,6 @@ class ForumController extends AbstractController
         ]);
     }
 
-
     #[Route('/new', name: 'app_forum_new', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
     public function new(Request $request, EntityManagerInterface $entityManager): Response

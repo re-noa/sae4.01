@@ -12,8 +12,6 @@ use Doctrine\Persistence\ObjectManager;
 
 class ForumFixtures extends Fixture implements DependentFixtureInterface
 {
-
-
     public function load(ObjectManager $manager): void
     {
         // Créer 20 sujets de discussion liés à des membres existants aléatoires
