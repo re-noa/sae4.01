@@ -2,7 +2,9 @@
 
 namespace App\Form;
 
+use App\Entity\ForumCategory;
 use App\Entity\ForumTopic;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -22,6 +24,12 @@ class ForumTopicType extends AbstractType
                         'message' => 'Veuillez entrer un titre',
                     ]),
                 ],
+            ])
+            ->add('category', EntityType::class, [
+                'class' => ForumCategory::class,
+                'choice_label' => 'name',
+                'label' => 'Catégorie',
+                'placeholder' => 'Choisir une catégorie',
             ])
             ->add('content', TextareaType::class, [
                 'label' => 'Message',

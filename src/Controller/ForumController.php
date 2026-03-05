@@ -6,6 +6,7 @@ use App\Entity\ForumPost;
 use App\Entity\ForumTopic;
 use App\Form\ForumPostType;
 use App\Form\ForumTopicType;
+use App\Repository\ForumCategoryRepository;
 use App\Repository\ForumTopicRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -16,11 +17,18 @@ use Symfony\Component\Routing\Annotation\Route;
 #[Route('/forum')]
 class ForumController extends AbstractController
 {
-    #[Route('/', name: 'app_forum_index', methods: ['GET'])]
-    public function index(ForumTopicRepository $forumTopicRepository): Response
+    #[Route('/', name: 'app_forum_index')]
+    public function index(Request $request, ForumTopicRepository $repo, ForumCategoryRepository $catRepo): Response
     {
+        $categoryId = $request->query->get('category');
+
+        $topics = $repo->findByCategory($categoryId);
+        $categories = $catRepo->findAll();
+
         return $this->render('forum/index.html.twig', [
-            'topics' => $forumTopicRepository->findBy([], ['createdAt' => 'DESC']),
+            'topics' => $topics,
+            'categories' => $categories,
+            'currentCategory' => $categoryId,
         ]);
     }
 

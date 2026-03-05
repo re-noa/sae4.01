@@ -29,8 +29,22 @@ class ForumTopic
     #[ORM\JoinColumn(nullable: false)]
     private ?Member $author = null;
 
-    #[ORM\OneToMany(mappedBy: 'topic', targetEntity: ForumPost::class, orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: ForumPost::class, mappedBy: 'topic', orphanRemoval: true)]
     private Collection $posts;
+
+    #[ORM\ManyToOne(inversedBy: 'topics')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?ForumCategory $category = null;
+
+    public function getCategory(): ?ForumCategory
+    {
+        return $this->category;
+    }
+
+    public function setCategory(?ForumCategory $category): void
+    {
+        $this->category = $category;
+    }
 
     public function __construct()
     {

@@ -35,8 +35,10 @@
         <h2 class="mb-5">À venir</h2>
         <div class="row mb-5">
             {% for event in upcomingevents %}
+
                 <div class="col-md-4 mb-4">
-                    <div class="card h-100 shadow-theme hover-card border-0 p-3">
+                    <a href="{{ path('app_event_show', {id: event.id}) }}" class="text-decoration-none text-dark">
+                        <div class="card h-100 shadow-theme hover-card border-0 p-3">
                         <span class="badge text-bg-danger ms-auto">{{ event.typeEvent.name }}</span>
                         <div class="card-body p-4 d-flex flex-column">
                             <h3 class="card-title text-center text-primary-red mb-5">{{ event.name }}</h3>
@@ -57,12 +59,26 @@
                                 {% endif %}
                             </p>
 
-                            <div class="mt-auto text-center">
-                                <a href="{{ path('app_event_show', {id: event.id}) }}" class="btn btn-outline-danger rounded-pill px-4">Voir les détails</a>
+                            <div class="mt-auto d-flex justify-content-center gap-2 flex-wrap">
+                                {% if is_granted('ROLE_ORGANISER') %}
+                                    <a href="{{ path('app_event_update', {id: event.id}) }}"
+                                       class="btn btn-outline-primary rounded-pill px-3 d-flex align-items-center gap-1">
+                                        <span class="material-symbols-outlined">edit</span>
+                                        Modifier
+                                    </a>
+
+                                    <a href="{{ path('app_event_delete', {id: event.id}) }}"
+                                       class="btn btn-outline-danger rounded-pill px-3 d-flex align-items-center gap-1">
+                                        <span class="material-symbols-outlined">delete</span>
+                                        Supprimer
+                                    </a>
+                                {% endif %}
                             </div>
                         </div>
                     </div>
+                    </a>
                 </div>
+
             {% endfor %}
         </div>
 

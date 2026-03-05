@@ -1,0 +1,36 @@
+{{ form_start(form, {attr: {class: 'needs-validation'}}) }}
+
+<div class="row mb-3">
+    <div class="col-md-8">
+        {{ form_row(form.title, {
+            label: 'Titre du sujet',
+        }) }}
+    </div>
+    <div class="col-md-4">
+        {{ form_row(form.category, {
+            label: 'Catégorie',
+        }) }}
+    </div>
+</div>
+
+<div class="mb-3">
+    {{ form_row(form.content, {
+        label: 'Message',
+        attr: {rows: 8},
+    }) }}
+</div>
+
+<div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+    <a href="{{ path('app_forum_index') }}"
+       class="btn btn-secondary me-md-2 d-flex align-items-center">
+        <span class="material-symbols-outlined me-1">arrow_back</span>
+        Annuler
+    </a>
+
+    <button type="submit" class="btn btn-primary d-flex align-items-center">
+        <span class="material-symbols-outlined me-1">check</span>
+        {{ submit_label|default('Créer le sujet') }}
+    </button>
+</div>
+
+{{ form_end(form) }}
