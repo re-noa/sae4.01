@@ -5,6 +5,7 @@ namespace App\Form;
 use App\Entity\Event;
 use App\Entity\Member;
 use App\Entity\Sponsor;
+use App\Entity\Tag;
 use App\Enum\TypeEvent;
 use Doctrine\ORM\EntityRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
@@ -87,6 +88,19 @@ class EventType extends AbstractType
                 'query_builder' => function (EntityRepository $entityRepository) {
                     return $entityRepository->createQueryBuilder('c')
                         ->orderBy('c.name', 'ASC');
+                },
+            ])
+            ->add('tags', EntityType::class, [
+                'class' => Tag::class,
+                'choice_label' => 'name',
+                'label' => 'Technologies / Langages',
+                'multiple' => true,
+                'expanded' => true,
+                'by_reference' => false,
+                'required' => false,
+                'query_builder' => function (EntityRepository $entityRepository) {
+                    return $entityRepository->createQueryBuilder('t')
+                        ->orderBy('t.name', 'ASC');
                 },
             ])
         ;
