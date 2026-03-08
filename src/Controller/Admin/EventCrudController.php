@@ -54,7 +54,16 @@ class EventCrudController extends AbstractCrudController
         yield TimeField::new('endTime', 'Heure de fin');
         yield IntegerField::new('maxNPeople', 'Nb Max Personnes');
         yield TextEditorField::new('description');
-        yield TextField::new('organiser', 'Organisateur');
+        yield AssociationField::new('organiser', 'Organisateur')
+            ->setFormTypeOption('choice_label', function ($member) {
+                return strtoupper($member->getLastname()).' '.$member->getFirstname();
+            })
+            ->setQueryBuilder(function ($qb) {
+                $alias = $qb->getRootAliases()[0];
+
+                return $qb->andWhere("$alias.roles LIKE :role")
+                    ->setParameter('role', '%ROLE_ORGANISER%');
+            });
         yield AssociationField::new('sponsors', 'Sponsors')
             ->setFormTypeOption('choice_label', 'name');
     }
