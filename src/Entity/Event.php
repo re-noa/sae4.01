@@ -64,6 +64,10 @@ class Event
     #[ORM\ManyToMany(targetEntity: Sponsor::class, inversedBy: 'events')]
     private Collection $sponsors;
 
+    #[ORM\ManyToOne(targetEntity: Member::class)]
+    #[ORM\JoinColumn(nullable: true)]
+    private ?Member $organiser = null;
+
     public function __construct()
     {
         $this->registrations = new ArrayCollection();
@@ -242,6 +246,17 @@ class Event
             $this->addSponsor($sponsor);
         }
 
+        return $this;
+    }
+
+    public function getOrganiser(): ?Member
+    {
+        return $this->organiser;
+    }
+
+    public function setOrganiser(?Member $organiser): static
+    {
+        $this->organiser = $organiser;
         return $this;
     }
 }
