@@ -24,6 +24,31 @@
                         <span class="material-symbols-outlined" style="vertical-align: middle;">map</span> Carte
                     </a>
                 </div>
+                <div class="dropdown">
+                    <button class="btn btn-dark dropdown-toggle"
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false">
+                        Filtrer par tag
+                    </button>
+
+                    <ul class="dropdown-menu">
+                        <li>
+                            <a class="dropdown-item" href="{{ path('app_event') }}">
+                                Aucun tag
+                            </a>
+                        </li>
+
+                        {% for tag in tags %}
+                            <li>
+                                <a class="dropdown-item"
+                                   href="{{ path('app_event', {tag: tag.id}) }}">
+                                    {{ tag.name }}
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
             </div>
             {% if is_granted('ROLE_ORGANISER') %}
                 <a href="{{ path('app_event_create') }}" class="btn btn-edit">
@@ -43,9 +68,17 @@
                         <div class="card-body p-4 d-flex flex-column">
                             <h3 class="card-title text-center text-primary-red mb-5">{{ event.name }}</h3>
                             <div class="d-flex flex-wrap gap-1 mb-2">
-                                {% for tag in event.tags %}
-                                    <span class="badge bg-secondary">{{ tag.name }}</span>
+                                {% for tag in event.tags|slice(0,3) %}
+                                    <a href="{{ path('app_event', {tag: tag.id}) }}"
+                                       class="badge bg-secondary text-decoration-none">
+                                        {{ tag.name }}
+                                    </a>
                                 {% endfor %}
+                                {% if event.tags|length > 3 %}
+                                    <span class="badge bg-light text-dark">
+                                        +{{ event.tags|length - 3 }}
+                                    </span>
+                                {% endif %}
                             </div>
                             <p><span class="material-symbols-outlined" style="vertical-align: middle;">distance</span> {{ event.address }}, {{ event.city }}</p>
                             <p><span class="material-symbols-outlined" style="vertical-align: middle;">calendar_month</span> {{ event.dateEvent|date('d/m/Y') }}</p>

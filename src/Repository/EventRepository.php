@@ -19,6 +19,7 @@ class EventRepository extends ServiceEntityRepository
     public function findByFilters(string $search = '', ?string $type = null, bool $isUpcoming = true, ?int $tagId = null): array
     {
         $qb = $this->createQueryBuilder('e')
+            ->distinct()
             ->leftJoin('e.tags', 't')
             ->addSelect('t');
 

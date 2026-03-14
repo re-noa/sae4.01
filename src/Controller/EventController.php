@@ -7,6 +7,7 @@ use App\Entity\Registration;
 use App\Form\EventType;
 use App\Repository\EventRepository;
 use App\Repository\RegistrationRepository;
+use App\Repository\TagRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
@@ -20,11 +21,14 @@ final class EventController extends AbstractController
     #[Route('/event', name: 'app_event')]
     public function index(
         EventRepository $eventRepository,
+        TagRepository $tagRepository,
         #[MapQueryParameter] string $search = '',
         #[MapQueryParameter] ?string $type = null,
+        #[MapQueryParameter] ?string $tag = null,
     ): Response {
-        $upcomingEvents = $eventRepository->findByFilters($search, $type);
-        $pastEvents = $eventRepository->findByFilters($search, $type, false);
+        $upcomingEvents = $eventRepository->findByFilters($search, $type, true, $tag);
+        $pastEvents = $eventRepository->findByFilters($search, $type, false, $tag);
+        $tags = $tagRepository->findAll();
 
         return $this->render('event/index.html.twig', [
             'search' => $search,
@@ -32,6 +36,7 @@ final class EventController extends AbstractController
             'upcomingevents' => $upcomingEvents,
             'pastevents' => $pastEvents,
             'events' => $eventRepository->findAll(),
+            'tags' => $tags,
         ]);
     }
 
