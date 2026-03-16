@@ -24,31 +24,32 @@
                         <span class="material-symbols-outlined" style="vertical-align: middle;">map</span> Carte
                     </a>
                 </div>
-                <div class="dropdown">
-                    <button class="btn btn-dark dropdown-toggle"
-                            type="button"
-                            data-bs-toggle="dropdown"
-                            aria-expanded="false">
-                        Filtrer par tag
-                    </button>
+                <form method="get" action="{{ path('app_event') }}">
+                    <div class="dropdown" data-bs-auto-close="outside">
+                        <button class="btn btn-dark dropdown-toggle"
+                                type="button"
+                                data-bs-toggle="dropdown">
+                            Filtrer par tag
+                        </button>
 
-                    <ul class="dropdown-menu">
-                        <li>
-                            <a class="dropdown-item" href="{{ path('app_event') }}">
-                                Aucun tag
-                            </a>
-                        </li>
+                        <ul class="dropdown-menu p-3">
+                            {% for tag in tags %}
+                                <li>
+                                    <label>
+                                        <input type="checkbox" name="tags[]" value="{{ tag.id }}">
+                                        {{ tag.name }}
+                                    </label>
+                                </li>
+                            {% endfor %}
 
-                        {% for tag in tags %}
-                            <li>
-                                <a class="dropdown-item"
-                                   href="{{ path('app_event', {tag: tag.id}) }}">
-                                    {{ tag.name }}
-                                </a>
+                            <li class="mt-2">
+                                <button class="btn btn-primary btn-sm w-100">
+                                    Appliquer
+                                </button>
                             </li>
-                        {% endfor %}
-                    </ul>
-                </div>
+                        </ul>
+                    </div>
+                </form>
             </div>
             {% if is_granted('ROLE_ORGANISER') %}
                 <a href="{{ path('app_event_create') }}" class="btn btn-edit">

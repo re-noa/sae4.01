@@ -2,6 +2,14 @@ import './bootstrap.js';
 import './styles/app.css';
 
 document.addEventListener('DOMContentLoaded', () => {
+
+    document.querySelectorAll('.dropdown-menu').forEach(menu => {
+        menu.addEventListener('click', function (e) {
+            e.stopPropagation();
+        });
+    });
+
+
     const chatWindow = document.getElementById('chat-window');
     const chatMessages = document.getElementById('chat-messages');
     const msgInput = document.getElementById('msg-input');
@@ -27,9 +35,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ message: text })
             });
+
             const data = await response.json();
             addBubble(data.reply, 'bot');
+
             if (data.buttons) addButtons(data.buttons);
+
         } catch (e) {
             addBubble("Erreur de connexion.", 'bot');
         }
@@ -48,13 +59,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const btn = document.createElement('button');
             btn.className = 'option-btn';
             btn.innerText = btnData.label;
+
             btn.onclick = () => {
                 chatMessages.innerHTML = '';
                 chatMessages.innerHTML = '<div class="bot-msg">Redirection...</div>';
                 window.location.href = btnData.url;
             };
+
             chatMessages.appendChild(btn);
         });
+
         chatMessages.scrollTop = chatMessages.scrollHeight;
     }
 });

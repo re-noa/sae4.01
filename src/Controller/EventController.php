@@ -20,23 +20,23 @@ final class EventController extends AbstractController
 {
     #[Route('/event', name: 'app_event')]
     public function index(
+        Request $request,
         EventRepository $eventRepository,
         TagRepository $tagRepository,
         #[MapQueryParameter] string $search = '',
         #[MapQueryParameter] ?string $type = null,
-        #[MapQueryParameter] ?string $tag = null,
     ): Response {
-        $upcomingEvents = $eventRepository->findByFilters($search, $type, true, $tag);
-        $pastEvents = $eventRepository->findByFilters($search, $type, false, $tag);
-        $tags = $tagRepository->findAll();
+        $tagIds = $request->query->all('tags');
+        $upcomingEvents = $eventRepository->findByFilters($search, $type, true, $tagIds);
+        $pastEvents = $eventRepository->findByFilters($search, $type, false, $tagIds);
 
         return $this->render('event/index.html.twig', [
             'search' => $search,
             'type' => $type,
             'upcomingevents' => $upcomingEvents,
             'pastevents' => $pastEvents,
-            'events' => $eventRepository->findAll(),
-            'tags' => $tags,
+            'tags' => $tagRepository->findAll(),
+            'selectedTags' => $tagIds,
         ]);
     }
 

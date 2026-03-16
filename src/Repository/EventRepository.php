@@ -16,7 +16,7 @@ class EventRepository extends ServiceEntityRepository
         parent::__construct($registry, Event::class);
     }
 
-    public function findByFilters(string $search = '', ?string $type = null, bool $isUpcoming = true, ?int $tagId = null): array
+    public function findByFilters(string $search = '', ?string $type = null, bool $isUpcoming = true, ?array $tagIds = null): array
     {
         $qb = $this->createQueryBuilder('e')
             ->distinct()
@@ -41,9 +41,9 @@ class EventRepository extends ServiceEntityRepository
                 ->setParameter('type', $type);
         }
 
-        if ($tagId) {
-            $qb->andWhere('t.id = :tag')
-                ->setParameter('tag', $tagId);
+        if (!empty($tagIds)) {
+            $qb->andWhere('t.id IN (:tags)')
+                ->setParameter('tags', $tagIds);
         }
 
         $qb->orderBy('e.dateEvent', $isUpcoming ? 'ASC' : 'DESC');
