@@ -293,4 +293,9 @@ class Event
         $this->organiser = $organiser;
         return $this;
     }
+
+    public function getAttendeeCount(): int
+    {
+        return $this->registrations->count();
+    }
 }

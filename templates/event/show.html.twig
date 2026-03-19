@@ -89,6 +89,26 @@
                             {% if event.maxNPeople %}/{{ event.maxNPeople }}{% endif %}
                         </dd>
 
+                        {% if event.registrations|length > 0 %}
+                            <dt class="col-sm-4 text-secondary">Liste des participants :</dt>
+                            <dd class="col-sm-8">
+                                <ul class="list-unstyled mb-0">
+                                    {% for registration in event.registrations %}
+                                        <li class="d-flex align-items-center justify-content-between py-1">
+                                            <span>{{ registration.member.firstName }} {{ registration.member.lastName }}</span>
+                                            {% if app.user and event.organiser == app.user and registration.member != app.user %}
+                                                <a href="{{ path('app_event_remove_attendee', {id: event.id, attendeeId: registration.member.id}) }}" 
+                                                   class="btn btn-sm btn-outline-danger ms-2"
+                                                   onclick="return confirm('Voulez-vous vraiment supprimer ce participant ?')">
+                                                    <span class="material-symbols-outlined" style="font-size: 1rem;">close</span>
+                                                </a>
+                                            {% endif %}
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </dd>
+                        {% endif %}
+
                         <dt class="col-sm-4 text-secondary">Organisateur :</dt>
                         <dd class="col-sm-8">{{ event.organiser ?? 'Non renseigné' }}</dd>
 
