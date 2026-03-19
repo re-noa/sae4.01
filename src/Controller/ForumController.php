@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\ForumCategory;
 use App\Entity\ForumPost;
 use App\Entity\ForumTopic;
 use App\Form\ForumPostType;
@@ -29,6 +30,17 @@ class ForumController extends AbstractController
             'topics' => $topics,
             'categories' => $categories,
             'currentCategory' => $categoryId,
+        ]);
+    }
+
+    #[Route('/category/{id}', name: 'app_forum_category_show', methods: ['GET'])]
+    public function showCategory(ForumCategory $category, ForumTopicRepository $topicRepo): Response
+    {
+        $topics = $topicRepo->findBy(['category' => $category]);
+
+        return $this->render('forum/category.html.twig', [
+            'category' => $category,
+            'topics' => $topics,
         ]);
     }
 
