@@ -89,7 +89,14 @@
                             {% if event.maxNPeople %}/{{ event.maxNPeople }}{% endif %}
                         </dd>
 
-                        {% if event.registrations|length > 0 %}
+                        {% set canSeeAttendees = false %}
+                        {% if app.user and event.organiser == app.user %}
+                            {% set canSeeAttendees = true %}
+                        {% elseif app.user and isRegistered %}
+                            {% set canSeeAttendees = true %}
+                        {% endif %}
+
+                        {% if event.registrations|length > 0 and canSeeAttendees %}
                             <dt class="col-sm-4 text-secondary">Liste des participants :</dt>
                             <dd class="col-sm-8">
                                 <ul class="list-unstyled mb-0">
