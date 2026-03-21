@@ -3,7 +3,7 @@
 namespace App\Form;
 
 use App\Entity\Event;
-use App\Entity\ForumCategory;
+use App\Entity\ForumTopic;
 use App\Entity\Member;
 use App\Entity\Sponsor;
 use App\Entity\Tag;
@@ -105,8 +105,8 @@ class EventType extends AbstractType
                 },
             ])
             ->add('forum', EntityType::class, [
-                'class' => ForumCategory::class,
-                'choice_label' => 'name',
+                'class' => ForumTopic::class,
+                'choice_label' => 'title',
                 'label' => 'Forum associé',
                 'required' => false,
                 'placeholder' => 'Sélectionner un forum',
@@ -114,7 +114,7 @@ class EventType extends AbstractType
                     return $entityRepository->createQueryBuilder('f')
                         ->leftJoin('App\Entity\Event', 'e', 'WITH', 'e.forum = f.id')
                         ->where('e.id IS NULL')
-                        ->orderBy('f.name', 'ASC');
+                        ->orderBy('f.title', 'ASC');
                 },
             ])
         ;

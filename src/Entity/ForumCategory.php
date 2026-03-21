@@ -24,9 +24,6 @@ class ForumCategory
     #[ORM\OneToMany(targetEntity: ForumTopic::class, mappedBy: 'category')]
     private Collection $topics;
 
-    #[ORM\OneToOne(mappedBy: 'forum', targetEntity: Event::class)]
-    private ?Event $event = null;
-
     public function getId(): ?int
     {
         return $this->id;
@@ -84,17 +81,6 @@ class ForumCategory
             }
         }
 
-        return $this;
-    }
-
-    public function getEvent(): ?Event
-    {
-        return $this->event;
-    }
-
-    public function setEvent(?Event $event): static
-    {
-        $this->event = $event;
         return $this;
     }
 }
