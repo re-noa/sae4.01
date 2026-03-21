@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\ForumCategory;
 use App\Entity\ForumPost;
 use App\Entity\ForumTopic;
+use App\Entity\Member;
 use App\Form\ForumPostType;
 use App\Form\ForumTopicType;
 use App\Repository\ForumCategoryRepository;
@@ -14,6 +15,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 #[Route('/forum')]
 class ForumController extends AbstractController
@@ -81,9 +83,64 @@ class ForumController extends AbstractController
             return $this->redirectToRoute('app_forum_show', ['id' => $topic->getId()], Response::HTTP_SEE_OTHER);
         }
 
+        $isOrganiser = $this->isEventOrganiser($topic);
+
         return $this->render('forum/show.html.twig', [
             'topic' => $topic,
             'form' => $form,
+            'isOrganiser' => $isOrganiser,
         ]);
+    }
+
+    #[Route('/post/{id}/delete', name: 'app_forum_post_delete', methods: ['POST'])]
+    public function deletePost(ForumPost $post, EntityManagerInterface $entityManager): Response
+    {
+        $topic = $post->getTopic();
+        
+        if (!$this->isEventOrganiser($topic)) {
+            throw $this->createAccessDeniedException('Vous n\'êtes pas autorisé à supprimer ce message.');
+        }
+
+        $entityManager->remove($post);
+        $entityManager->flush();
+
+        $this->addFlash('success', 'Message supprimé avec succès.');
+
+        return $this->redirectToRoute('app_forum_show', ['id' => $topic->getId()]);
+    }
+
+    #[Route('/topic/{id}/delete', name: 'app_forum_topic_delete', methods: ['POST'])]
+    public function deleteTopic(ForumTopic $topic, EntityManagerInterface $entityManager): Response
+    {
+        if (!$this->isEventOrganiser($topic)) {
+            throw $this->createAccessDeniedException('Vous n\'êtes pas autorisé à supprimer ce sujet.');
+        }
+
+        $event = $topic->getEvent();
+        if ($event) {
+            $event->setForum(null);
+        }
+
+        $entityManager->remove($topic);
+        $entityManager->flush();
+
+        $this->addFlash('success', 'Sujet supprimé avec succès.');
+
+        return $this->redirectToRoute('app_forum_index');
+    }
+
+    private function isEventOrganiser(ForumTopic $topic): bool
+    {
+        $user = $this->getUser();
+        if (!$user instanceof Member) {
+            return false;
+        }
+
+        $event = $topic->getEvent();
+        if (!$event) {
+            return false;
+        }
+
+        return $event->getOrganiser() === $user;
     }
 }
