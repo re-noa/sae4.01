@@ -36,6 +36,9 @@ class ForumTopic
     #[ORM\JoinColumn(nullable: false)]
     private ?ForumCategory $category = null;
 
+    #[ORM\OneToOne(mappedBy: 'forum', targetEntity: Event::class)]
+    private ?Event $event = null;
+
     public function getCategory(): ?ForumCategory
     {
         return $this->category;
@@ -132,6 +135,17 @@ class ForumTopic
             }
         }
 
+        return $this;
+    }
+
+    public function getEvent(): ?Event
+    {
+        return $this->event;
+    }
+
+    public function setEvent(?Event $event): static
+    {
+        $this->event = $event;
         return $this;
     }
 }

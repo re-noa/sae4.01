@@ -74,8 +74,8 @@ class Event
     #[ORM\ManyToMany(targetEntity: Tag::class, mappedBy: 'events')]
     private Collection $tags;
 
-    #[ORM\OneToOne(targetEntity: ForumCategory::class, cascade: ['persist', 'remove'])]
-    private ?ForumCategory $forum = null;
+    #[ORM\OneToOne(targetEntity: ForumTopic::class, cascade: ['persist', 'remove'])]
+    private ?ForumTopic $forum = null;
 
     public function __construct()
     {
@@ -297,12 +297,12 @@ class Event
         return $this;
     }
 
-    public function getForum(): ?ForumCategory
+    public function getForum(): ?ForumTopic
     {
         return $this->forum;
     }
 
-    public function setForum(?ForumCategory $forum): static
+    public function setForum(?ForumTopic $forum): static
     {
         $this->forum = $forum;
         return $this;
