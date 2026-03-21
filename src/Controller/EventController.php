@@ -137,7 +137,7 @@ final class EventController extends AbstractController
             $em->flush();
         }
 
-        return $this->redirectToRoute('app_event_show', ['id' => $event->getId()]);
+        return $this->redirectToRoute('app_event_update', ['id' => $event->getId()]);
     }
 
     #[Route('/event/{id}/update',
