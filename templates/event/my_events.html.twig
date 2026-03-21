@@ -36,26 +36,13 @@
                                             <span class="badge text-bg-danger">{{ event.typeEvent.value }}</span>
                                         </div>
                                         
-                                        {# Show attendees for organized events (organizer can always see them) #}
-                                        {% if event.registrations|length > 0 %}
-                                            <div class="mt-3 pt-2 border-top">
-                                                <p class="mb-2 fw-bold">Participants :</p>
-                                                <ul class="list-unstyled mb-0 small">
-                                                    {% for registration in event.registrations %}
-                                                        <li class="d-flex align-items-center justify-content-between py-1">
-                                                            <span>{{ registration.member.firstName }} {{ registration.member.lastName }}</span>
-                                                            {% if registration.member != app.user %}
-                                                                <a href="{{ path('app_event_remove_attendee', {id: event.id, attendeeId: registration.member.id}) }}" 
-                                                                   class="btn btn-sm btn-outline-danger"
-                                                                   onclick="return confirm('Voulez-vous vraiment supprimer ce participant ?')">
-                                                                    <span class="material-symbols-outlined" style="font-size: 1rem;">close</span>
-                                                                </a>
-                                                            {% endif %}
-                                                        </li>
-                                                    {% endfor %}
-                                                </ul>
-                                            </div>
-                                        {% endif %}
+                                        {# Link to edit page for managing attendees #}
+                                        <div class="mt-3 pt-2 border-top">
+                                            <a href="{{ path('app_event_update', {id: event.id}) }}" class="btn btn-sm btn-outline-primary">
+                                                <span class="material-symbols-outlined" style="font-size: 1rem; vertical-align: middle;">group</span>
+                                                Gérer les participants
+                                            </a>
+                                        </div>
                                     </div>
                                 {% endfor %}
                             </div>
