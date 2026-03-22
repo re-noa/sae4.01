@@ -16,6 +16,14 @@ class ForumReportRepository extends ServiceEntityRepository
         parent::__construct($registry, ForumReport::class);
     }
 
+    public function countPending(): int
+    {
+        return $this->createQueryBuilder('r')
+            ->select('COUNT(r.id)')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
     //    /**
     //     * @return ForumReport[] Returns an array of ForumReport objects
     //     */
