@@ -76,7 +76,7 @@
 </div>
 
 <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
-    <a href="{{ path('app_event') }}" class="btn btn-secondary me-md-2 d-flex align-items-center">
+    <a href="{{ event is defined and event.id ? path('app_event_my_events') : path('app_event') }}" class="btn btn-secondary me-md-2 d-flex align-items-center">
         <span class="material-symbols-outlined me-1">arrow_back</span> Annuler
     </a>
     <button type="submit" class="btn btn-primary d-flex align-items-center">

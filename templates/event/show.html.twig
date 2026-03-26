@@ -89,6 +89,26 @@
                             {% if event.maxNPeople %}/{{ event.maxNPeople }}{% endif %}
                         </dd>
 
+                        {% set canSeeAttendees = false %}
+                        {% if app.user and event.organiser == app.user %}
+                            {% set canSeeAttendees = true %}
+                        {% elseif app.user and isRegistered %}
+                            {% set canSeeAttendees = true %}
+                        {% endif %}
+
+                        {% if event.registrations|length > 0 and canSeeAttendees %}
+                            <dt class="col-sm-4 text-secondary">Liste des participants :</dt>
+                            <dd class="col-sm-8">
+                                <ul class="list-unstyled mb-0">
+                                    {% for registration in event.registrations %}
+                                        <li class="py-1">
+                                            {{ registration.member.firstName }} {{ registration.member.lastName }}
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </dd>
+                        {% endif %}
+
                         <dt class="col-sm-4 text-secondary">Organisateur :</dt>
                         <dd class="col-sm-8">{{ event.organiser ?? 'Non renseigné' }}</dd>
 

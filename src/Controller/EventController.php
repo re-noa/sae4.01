@@ -116,6 +116,30 @@ final class EventController extends AbstractController
         return $this->redirectToRoute('app_event_show', ['id' => $event->getId()]);
     }
 
+    #[Route('/event/{id}/remove-attendee/{attendeeId}', name: 'app_event_remove_attendee', requirements: ['id' => '\d+', 'attendeeId' => '\d+'])]
+    public function removeAttendee(Event $event, int $attendeeId, RegistrationRepository $regRepo, EntityManagerInterface $em): Response
+    {
+        $user = $this->getUser();
+
+        // Seul le propriétaire peut supprimer les participants
+        if ($event->getOrganiser() !== $user) {
+            throw $this->createAccessDeniedException('Vous n\'êtes pas l\'organisateur de cet événement');
+        }
+
+        // Chercher l'inscription à supprimer
+        $registration = $regRepo->findOneBy([
+            'event' => $event,
+            'member' => $attendeeId,
+        ]);
+
+        if ($registration) {
+            $em->remove($registration);
+            $em->flush();
+        }
+
+        return $this->redirectToRoute('app_event_update', ['id' => $event->getId()]);
+    }
+
     #[Route('/event/{id}/update',
         requirements: ['id' => '\d+'])]
     public function update(
@@ -255,5 +279,28 @@ final class EventController extends AbstractController
         }
 
         return $this->json($calendarEvents);
+    }
+
+    #[Route('/event/my-events', name: 'app_event_my_events')]
+    public function myEvents(EventRepository $eventRepository, RegistrationRepository $regRepo): Response
+    {
+        $user = $this->getUser();
+
+        if (!$user) {
+            return $this->redirectToRoute('app_login');
+        }
+
+        $organizedEvents = $eventRepository->findBy(['organiser' => $user]);
+
+        $registrations = $regRepo->findBy(['member' => $user]);
+        $attendingEvents = [];
+        foreach ($registrations as $registration) {
+            $attendingEvents[] = $registration->getEvent();
+        }
+
+        return $this->render('event/my_events.html.twig', [
+            'organizedEvents' => $organizedEvents,
+            'attendingEvents' => $attendingEvents,
+        ]);
     }
 }
