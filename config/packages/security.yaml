@@ -73,6 +73,12 @@ security:
         # Reply to a forum topic
         - { path: ^/forum/\d+$, roles: ROLE_USER, methods: [ POST ] }
 
+        # Delete forum post (organiser only)
+        - { path: ^/forum/post/\d+/delete$, roles: ROLE_USER }
+
+        # Delete forum topic (organiser only)
+        - { path: ^/forum/topic/\d+/delete$, roles: ROLE_USER }
+
         # Member list (Admin only)
         - { path: ^/member$, roles: ROLE_ADMIN }
 

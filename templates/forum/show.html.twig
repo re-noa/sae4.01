@@ -11,9 +11,19 @@
             <div class="card-header d-flex justify-content-between align-items-center">
 
                 <h1 class="text-primary-red h3 mb-0">{{ topic.title }}</h1>
-                <span class="badge bg-{{ topic.category.color ?? 'secondary' }} mb-2">
-                    {{ topic.category.name }}
-                </span>
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-{{ topic.category.color ?? 'secondary' }} mb-2 me-2">
+                        {{ topic.category.name }}
+                    </span>
+                    {% if isOrganiser %}
+                        <form method="post" action="{{ path('app_forum_topic_delete', {id: topic.id}) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce sujet ? Cette action supprimera également toutes les réponses.');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ topic.id) }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer ce sujet">
+                                <span class="material-symbols-outlined" style="font-size: 20px;">delete</span>
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
             </div>
             <div class="card-body">
                 <p class="card-text">{{ topic.content|nl2br }}</p>
@@ -39,14 +49,24 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-start">
                             <p class="card-text flex-grow-1">{{ post.content|nl2br }}</p>
-                            {% if is_granted('ROLE_USER') %}
-                                <a href="{{ path('app_report', {id: post.id}) }}"
-                                   class="text-danger ms-2"
-                                   aria-label="Signaler ce message"
-                                   title="Signaler ce message">
-                                    <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">flag</span>
-                                </a>
-                            {% endif %}
+                            <div class="d-flex align-items-center">
+                                {% if is_granted('ROLE_USER') %}
+                                    <a href="{{ path('app_report', {id: post.id}) }}"
+                                       class="text-danger ms-2"
+                                       aria-label="Signaler ce message"
+                                       title="Signaler ce message">
+                                        <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">flag</span>
+                                    </a>
+                                {% endif %}
+                                {% if isOrganiser %}
+                                    <form method="post" action="{{ path('app_forum_post_delete', {id: post.id}) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce message ?');" class="ms-2">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ post.id) }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer ce message">
+                                            <span class="material-symbols-outlined" style="font-size: 20px;">delete</span>
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
                         </div>
 
                         <p class="card-text mt-2"><small class="text-muted">Répondu par

@@ -126,6 +126,19 @@
                             {% endif %}
                         </dd>
 
+                        <dt class="col-sm-4 text-secondary">Forum :</dt>
+                        <dd class="col-sm-8">
+                            {% if event.forum %}
+                                <a href="{{ path('app_forum_show', {id: event.forum.id}) }}"
+                                   class="btn btn-primary me-2 mb-2">
+                                    <span class="material-symbols-outlined me-1 material-icon">forum</span>
+                                    {{ event.forum.title }}
+                                </a>
+                            {% else %}
+                                <span class="text-muted">Aucun forum</span>
+                            {% endif %}
+                        </dd>
+
                     </dl>
                 </div>
 

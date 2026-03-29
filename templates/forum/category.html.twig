@@ -1,0 +1,80 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ category.name }}{% endblock %}
+
+{% block main %}
+    <div class="container mt-4">
+        <div class="row mt-5 pt-5 mb-3">
+            <div class="d-flex align-items-center mb-3">
+                <a href="{{ path('app_event_show', {id: category.event.id}) }}" class="btn btn-secondary me-3">
+                    <span class="material-symbols-outlined me-1 material-icon">undo</span>Retour à l'événement
+                </a>
+            </div>
+            <h1 class="event-page-title">Forum: {{ category.name }}</h1>
+            <div class="d-flex justify-content-end mb-3">
+                {% if is_granted('ROLE_USER') %}
+                    <a href="{{ path('app_forum_new') }}" class="btn btn-edit">
+                        <span class="material-symbols-outlined" style="vertical-align: middle;">add</span> Nouveau sujet
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="row">
+            {% for topic in topics %}
+                <div class="col-md-6 col-lg-4 mb-4">
+
+                    <a href="{{ path('app_forum_show', {id: topic.id}) }}" class="text-decoration-none">
+                        <div class="card h-100 shadow-theme hover-card border-0 clickable-card">
+                            <div class="card-body p-4 d-flex flex-column">
+
+                                <h5 class="card-title text-primary-red text-center mb-2 text-truncate-2">
+                                    {{ topic.title }}
+                                </h5>
+
+                                <p class="text-center small text-muted mb-2">
+                                    <span class="material-symbols-outlined align-middle">calendar_month</span>
+                                    {{ topic.createdAt ? topic.createdAt|date('d/m/Y H:i') : '' }}
+                                </p>
+
+                                <div class="description-fixed text-center mb-3">
+                                    {{ topic.content|slice(0, 120) }}...
+                                </div>
+
+                                <div class="author-fixed text-center fw-bold">
+                                    <span class="material-symbols-outlined align-middle">article_person</span>
+                                    <span class="text-uppercase">
+                                        {{ topic.author.lastname }}
+                                    </span>
+                                    {{ topic.author.firstname }}
+                                </div>
+
+                                <div class="mt-auto text-center text-muted small pt-3">
+                                    <span class="material-symbols-outlined align-middle" style="font-size: 18px;">
+                                        forum
+                                    </span>
+                                    {{ topic.posts|length }}
+                                    {{ topic.posts|length > 1 ? 'réponses' : 'réponse' }}
+                                </div>
+
+                            </div>
+                        </div>
+                    </a>
+
+                </div>
+
+            {% else %}
+                <div class="col-12 text-center">
+                    <p class="lead text-muted">
+                        Aucun sujet pour le moment dans ce forum. Soyez le premier à en créer un
+                    </p>
+                    {% if is_granted('ROLE_USER') %}
+                        <a href="{{ path('app_forum_new') }}" class="btn btn-primary">
+                            <span class="material-symbols-outlined" style="vertical-align: middle;">add</span> Créer un nouveau sujet
+                        </a>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}
