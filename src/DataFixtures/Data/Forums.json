@@ -1,30 +1,63 @@
 {
     "dev c++": [
         {
-            "title": "Problème de segmentation fault avec un pointeur",
-            "content": "Je rencontre une erreur de segmentation lorsque j'utilise un pointeur dynamique..."
+            "name": "Segmentation fault sur pointeur dynamique",
+            "content": "Je rencontre un segfault lorsque j'alloue un tableau dynamique...",
+            "event": "Atelier Créatif Hebdo"
         },
         {
-            "title": "std::vector ou tableau natif ?",
+            "name": "std::vector ou tableau natif ?",
             "content": "Quelle est la meilleure pratique entre std::vector et un tableau classique ?"
+        },
+        {
+            "name": "Optimisation mémoire pour moteur de jeu",
+            "content": "Je cherche à optimiser la gestion mémoire d’un moteur C++ maison.",
+            "event": "Vernissage & Code"
         }
     ],
     "dev php": [
         {
-            "title": "Problème de relation ManyToOne avec Doctrine",
-            "content": "Je n'arrive pas à persister correctement mon entité liée..."
+            "name": "Relation ManyToOne Doctrine cassée",
+            "content": "Impossible de persister mon entité liée, Doctrine me renvoie une erreur...",
+            "event": "AG Champagne Art Dev"
+        },
+        {
+            "name": "Symfony : Form imbriqué non mappé",
+            "content": "Mon formulaire enfant ne récupère pas les données envoyées."
+        },
+        {
+            "name": "API Platform : problème de normalisation",
+            "content": "Ma ressource n'est pas correctement normalisée dans la réponse JSON."
         }
     ],
     "dev web": [
         {
-            "title": "Problème de state en React",
-            "content": "Mon composant ne se met pas à jour après un setState..."
+            "name": "React : State non mis à jour",
+            "content": "Mon composant ne se re-render pas après un setState...",
+            "event": "Table Ronde : Tech & Culture"
+        },
+        {
+            "name": "SEO : Optimisation d’un site vitrine",
+            "content": "Je cherche des conseils pour améliorer le référencement naturel."
+        },
+        {
+            "name": "Tailwind ou CSS natif ?",
+            "content": "Je me demande si Tailwind est vraiment utile pour un petit projet."
         }
     ],
     "question": [
         {
-            "title": "Quel langage backend apprendre en 2026 ?",
-            "content": "Je débute en développement et j'hésite entre PHP, Node et Java."
+            "name": "Quel backend apprendre en 2026 ?",
+            "content": "J'hésite entre PHP, Node et Java."
+        },
+        {
+            "name": "Comment préparer un entretien développeur junior ?",
+            "content": "Quels types de questions sont posées et comment s’y préparer ?",
+            "event": "AA - TechEvent"
+        },
+        {
+            "name": "Comment organiser un projet perso ?",
+            "content": "Je veux me lancer dans un projet mais je ne sais pas comment structurer mon travail."
         }
     ]
 }
