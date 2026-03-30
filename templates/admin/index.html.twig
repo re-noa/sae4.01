@@ -1,1 +1,104 @@
 {% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}
+    Statistiques Sacrée Tech
+{% endblock %}
+
+{% block head_stylesheets %}
+    {{ parent() }}
+    <style>
+        :root {
+            --body-max-width: 100%;
+        }
+
+    </style>
+{% endblock %}
+
+{% block main %}
+    <div class="container-fluid mt-4">
+
+        <div class="alert alert-secondary shadow-sm">
+            <h4 class="alert-heading"><i class="fas fa-info-circle"></i> Informations</h4>
+            <p>Bienvenue sur le panneau d'administration de Sacrée Tech.</p>
+            <p class="mb-0">Utilisez le menu à gauche pour gérer les membres, événements, sponsors et signalements.</p>
+        </div>
+
+        <div class="container-fluid mt-4">
+
+            <div class="card mb-4 border-0 shadow-sm d-inline-block w-auto">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <div class="text-primary fw-bold text-xs mb-1">Signalements</div>
+                            <div class="h3 mb-0 fw-bold">{{ pendingReports }}</div>
+                        </div>
+                        <div >
+                            <i class="fa fa-flag fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-6 mb-4">
+                    <div class="card shadow mb-4 h-100">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 fw-bold text-primary">Derniers membres inscrits</h6>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-group">
+                                {% for member in latestMembers %}
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        {{ member.firstName }} {{ member.lastName }}
+                                        <span class="badge bg-info rounded-pill">ID {{ member.id }}</span>
+                                    </li>
+                                {% else %}
+                                    <li class="list-group-item">Aucun membre récent.</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6 mb-4">
+                    <div class="card shadow mb-4 h-100">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 fw-bold text-primary">{{ numberOfUpcomingEvents }} évènements à venir</h6>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-group">
+                                {% for event in upcomingEvents %}
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <strong>{{ event.name }}</strong><br>
+                                            <small class="text-muted">
+                                                {{ event.dateEvent|date('d/m/Y H:i') }}
+                                            </small>
+                                        </div>
+                                        <span class="badge bg-info rounded-pill">
+                            {{ event.registrations|length }} inscrits
+                        </span>
+                                    </li>
+                                {% else %}
+                                    <li class="list-group-item">Aucun événement à venir.</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+{#templates pour cards stats#}
+{#                <div class="col-lg-6 mb-4">#}
+{#                    <div class="card shadow mb-4 h-100">#}
+{#                        <div class="card-header py-3">#}
+{#                            <h6 class="m-0 fw-bold text-primary">#</h6>#}
+{#                        </div>#}
+{#                        <div class="card-body">#}
+{#                            <p class="text-muted">#</p>#}
+{#                        </div>#}
+{#                    </div>#}
+{#                </div>#}
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -8,13 +8,12 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
-use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextEditorField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 
-class ForumReportCrudController extends AbstractCrudController
+class ForumReportCrudController extends BaseCrudController
 {
     public static function getEntityFqcn(): string
     {
@@ -23,6 +22,8 @@ class ForumReportCrudController extends AbstractCrudController
 
     public function configureCrud(Crud $crud): Crud
     {
+        $crud = parent::configureCrud($crud);
+
         return $crud
             ->setEntityLabelInPlural('Signalements')
             ->setEntityLabelInSingular('Signalement')
@@ -43,6 +44,7 @@ class ForumReportCrudController extends AbstractCrudController
 
     public function configureActions(Actions $actions): Actions
     {
+        $actions = parent::configureActions($actions);
         $rejectReport = Action::new('rejectReport', 'Rejeter le signalement', 'fa fa-check-circle')
             ->linkToCrudAction('rejectAction')
             ->setCssClass('btn btn-outline-success');
@@ -55,6 +57,8 @@ class ForumReportCrudController extends AbstractCrudController
             ->add(Crud::PAGE_DETAIL, $rejectReport)
             ->add(Crud::PAGE_DETAIL, $deletePost)
             ->add(Crud::PAGE_INDEX, Action::DETAIL)
+            ->update(Crud::PAGE_INDEX, Action::DETAIL, fn (Action $a) => $a->setLabel(false)->setIcon('fa fa-eye')
+            )
             ->remove(Crud::PAGE_DETAIL, Action::DELETE)
             ->disable(Action::EDIT, Action::NEW);
     }

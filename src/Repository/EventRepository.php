@@ -50,4 +50,25 @@ class EventRepository extends ServiceEntityRepository
 
         return $qb->getQuery()->getResult();
     }
+
+    public function findUpcoming(int $limit = 5): array
+    {
+        return $this->createQueryBuilder('e')
+            ->where('e.dateEvent > :now')
+            ->setParameter('now', new \DateTime())
+            ->orderBy('e.dateEvent', 'ASC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function countUpcoming(): int
+    {
+        return $this->createQueryBuilder('e')
+            ->select('COUNT(e.id)')
+            ->where('e.dateEvent > :now')
+            ->setParameter('now', new \DateTime())
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
 }
