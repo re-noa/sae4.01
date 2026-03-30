@@ -4,6 +4,7 @@ namespace App\Controller\Api;
 
 use App\Repository\EventRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -11,10 +12,30 @@ use Symfony\Component\Routing\Attribute\Route;
 class EventApiController extends AbstractController
 {
     #[Route('/events', name: 'api_events_list', methods: ['GET'])]
-    public function list(EventRepository $eventRepository): Response
+    public function list(Request $request, EventRepository $eventRepository): Response
     {
-        $events = $eventRepository->findAll();
+        $search = $request->query->get('search', '');
+        $type = $request->query->get('type');
+        $page = max(1, $request->query->getInt('page', 1));
+        $limit = max(1, $request->query->getInt('limit', 10));
+        $isUpcoming = $request->query->getBoolean('upcoming', true);
+        $tagIds = $request->query->all('tags');
 
-        return $this->json($events, 200, [], ['groups' => 'api_events_read']);
+        $paginator = $eventRepository->findByFilters($search, $type, $isUpcoming, $tagIds, $page, $limit);
+
+        $totalItems = count($paginator);
+        $totalPages = (int) ceil($totalItems / $limit);
+
+        $responseData = [
+            'data' => iterator_to_array($paginator),
+            'meta' => [
+                'current_page' => $page,
+                'limit' => $limit,
+                'total_items' => $totalItems,
+                'total_pages' => $totalPages,
+            ],
+        ];
+
+        return $this->json($responseData, 200, [], ['groups' => 'api_events_read']);
     }
 }
