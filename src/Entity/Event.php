@@ -34,6 +34,7 @@ class Event
     #[ORM\Column(length: 128)]
     #[Assert\NotBlank(message: "L'adresse est obligatoire")]
     #[Assert\Length(max: 128)]
+    #[Groups(['api_events_read'])]
     private ?string $address = null;
 
     #[ORM\Column(length: 5)]
@@ -225,6 +226,7 @@ class Event
         return $this->registrations;
     }
 
+    #[Groups(['api_events_read'])]
     public function getAverageGrade(): ?float
     {
         $total = 0;

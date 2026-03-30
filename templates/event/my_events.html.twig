@@ -12,7 +12,7 @@
                 <div class="card shadow-theme border-0 h-100">
                     <div class="card-body">
                         <h2 class="text-primary-red mb-4">Événements que j'organise</h2>
-                        
+
                         {% if organizedEvents|length > 0 %}
                             <div class="list-group">
                                 {% for event in organizedEvents %}
@@ -35,7 +35,7 @@
                                             </div>
                                             <span class="badge text-bg-danger">{{ event.typeEvent.value }}</span>
                                         </div>
-                                        
+
                                         {# Link to edit page for managing attendees #}
                                         <div class="mt-3 pt-2 border-top">
                                             <a href="{{ path('app_event_update', {id: event.id}) }}" class="btn btn-sm btn-outline-primary">
@@ -63,7 +63,7 @@
                 <div class="card shadow-theme border-0 h-100">
                     <div class="card-body">
                         <h2 class="text-primary-red mb-4">Événements auxquels je participe</h2>
-                        
+
                         {% if attendingEvents|length > 0 %}
                             <div class="list-group">
                                 {% for event in attendingEvents %}

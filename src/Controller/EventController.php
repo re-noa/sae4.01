@@ -19,24 +19,10 @@ use Symfony\Component\Routing\Attribute\Route;
 final class EventController extends AbstractController
 {
     #[Route('/event', name: 'app_event')]
-    public function index(
-        Request $request,
-        EventRepository $eventRepository,
-        TagRepository $tagRepository,
-        #[MapQueryParameter] string $search = '',
-        #[MapQueryParameter] ?string $type = null,
-    ): Response {
-        $tagIds = $request->query->all('tags');
-        $upcomingEvents = $eventRepository->findByFilters($search, $type, true, $tagIds);
-        $pastEvents = $eventRepository->findByFilters($search, $type, false, $tagIds);
-
+    public function index(TagRepository $tagRepository): Response
+    {
         return $this->render('event/index.html.twig', [
-            'search' => $search,
-            'type' => $type,
-            'upcomingevents' => $upcomingEvents,
-            'pastevents' => $pastEvents,
-            'tags' => $tagRepository->findAll(),
-            'selectedTags' => $tagIds,
+            'tags' => $tagRepository->findBy([], ['name' => 'ASC']),
         ]);
     }
 

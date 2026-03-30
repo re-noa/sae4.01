@@ -2,6 +2,7 @@
 
 namespace App\Controller\Api;
 
+use App\Entity\Event;
 use App\Repository\EventRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -37,5 +38,13 @@ class EventApiController extends AbstractController
         ];
 
         return $this->json($responseData, 200, [], ['groups' => 'api_events_read']);
+    }
+
+    #[Route('/events/{id}/participants', name: 'api_events_participants', methods: ['GET'])]
+    public function participants(Event $event): Response
+    {
+        $registrations = $event->getRegistrations();
+
+        return $this->json($registrations, 200, [], ['groups' => 'api_participants_read']);
     }
 }

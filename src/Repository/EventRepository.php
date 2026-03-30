@@ -17,7 +17,7 @@ class EventRepository extends ServiceEntityRepository
         parent::__construct($registry, Event::class);
     }
 
-    public function findByFilters(string $search = '', ?string $type = null, bool $isUpcoming = true, ?array $tagIds = null, int $page, int $limit): Paginator
+    public function findByFilters(string $search = '', ?string $type = null, bool $isUpcoming = true, ?array $tagIds = null, int $page = 1, int $limit = 10): Paginator
     {
         $qb = $this->createQueryBuilder('e')
             ->distinct()
