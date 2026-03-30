@@ -2,6 +2,7 @@
 
 namespace App\DataFixtures;
 
+use App\Entity\Tag;
 use App\Enum\TypeEvent;
 use App\Factory\EventFactory;
 use Doctrine\Bundle\FixturesBundle\Fixture;
