@@ -49,9 +49,8 @@ class DashboardController extends AbstractDashboardController
             ->addHtmlContentToHead('<link rel="icon" href="/logo.ico">')
             ->addHtmlContentToBody('
             <script>
-            // need to be modified
                 function waitForLogo() {
-                    const logo = document.querySelector("a.logo, a.responsive-logo");
+                    const logo = document.querySelector("a.logo"); //only in desktop mode, a.responsive-logo for mobile
                     if (logo) {
                         logo.href = "/";
                     } else {

@@ -4,10 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\Event;
 use App\Enum\TypeEvent;
-use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
-use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
-use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateField;
@@ -17,7 +14,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextEditorField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TimeField;
 
-class EventCrudController extends AbstractCrudController
+class EventCrudController extends BaseCrudController
 {
     public static function getEntityFqcn(): string
     {
@@ -26,17 +23,11 @@ class EventCrudController extends AbstractCrudController
 
     public function configureCrud(Crud $crud): Crud
     {
+        $crud = parent::configureCrud($crud);
+
         return $crud
             ->setEntityLabelInSingular('Événement')
             ->setEntityLabelInPlural('Événements')
-        ;
-    }
-
-    public function configureActions(Actions $actions): Actions
-    {
-        return $actions
-            ->add(Crud::PAGE_NEW, Action::INDEX)
-            ->add(Crud::PAGE_EDIT, Action::INDEX)
         ;
     }
 

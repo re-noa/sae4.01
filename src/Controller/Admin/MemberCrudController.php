@@ -7,14 +7,13 @@ use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
-use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
-class MemberCrudController extends AbstractCrudController
+class MemberCrudController extends BaseCrudController
 {
     private UserPasswordHasherInterface $passwordHasher;
 
@@ -30,6 +29,8 @@ class MemberCrudController extends AbstractCrudController
 
     public function configureCrud(Crud $crud): Crud
     {
+        $crud = parent::configureCrud($crud);
+
         return $crud
             ->setEntityLabelInSingular('Membre')
             ->setEntityLabelInPlural('Membres')
@@ -38,6 +39,8 @@ class MemberCrudController extends AbstractCrudController
 
     public function configureActions(Actions $actions): Actions
     {
+        $actions = parent::configureActions($actions);
+
         return $actions
             // The current admin can't delete himself
             ->update(Crud::PAGE_INDEX, Action::DELETE, function (Action $action) {
