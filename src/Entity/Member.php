@@ -11,6 +11,7 @@ use Doctrine\ORM\Mapping\DiscriminatorMap;
 use Doctrine\ORM\Mapping\InheritanceType;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Serializer\Annotation\Groups;
 
 #[ORM\Entity(repositoryClass: MemberRepository::class)]
 #[ORM\Table(name: '`member`')]
@@ -37,9 +38,11 @@ class Member implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $sha512Pass = null;
 
     #[ORM\Column(length: 30)]
+    #[Groups(['api_participants_read'])]
     private ?string $firstName = null;
 
     #[ORM\Column(length: 30)]
+    #[Groups(['api_participants_read'])]
     private ?string $lastName = null;
 
     #[ORM\Column(length: 128, nullable: true)]
