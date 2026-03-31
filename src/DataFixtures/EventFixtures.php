@@ -13,7 +13,8 @@ class EventFixtures extends Fixture implements DependentFixtureInterface
 {
     public function load(ObjectManager $manager): void
     {
-        EventFactory::createSequence([
+        // My two tests
+        $manualEvents = [
             [
                 'name' => 'AA - TechEvent',
                 'typeEvent' => TypeEvent::APERO,
@@ -23,11 +24,6 @@ class EventFixtures extends Fixture implements DependentFixtureInterface
                 'dateEvent' => \DateTime::createFromFormat('d/m/Y', '20/04/2026'),
                 'startTime' => \DateTime::createFromFormat('H:i', '18:00'),
                 'maxNPeople' => 30,
-                'tags' => [
-                    $this->getReference('tag_PHP', Tag::class),
-                    $this->getReference('tag_Symfony', Tag::class),
-                    $this->getReference('tag_Docker', Tag::class),
-                ],
             ],
             [
                 'name' => 'AA - SacreMeetup',
@@ -38,19 +34,22 @@ class EventFixtures extends Fixture implements DependentFixtureInterface
                 'dateEvent' => \DateTime::createFromFormat('d/m/Y', '01/01/2026'),
                 'startTime' => \DateTime::createFromFormat('H:i', '19:30'),
                 'maxNPeople' => 30,
-                'tags' => [
-                    $this->getReference('tag_JavaScript', Tag::class),
-                    $this->getReference('tag_React', Tag::class),
-                    $this->getReference('tag_Node.js', Tag::class),
-                ],
             ],
-        ]);
+        ];
+
+        foreach ($manualEvents as $eventData) {
+            EventFactory::createOne($eventData);
+        }
+
+        EventFactory::createMany(20);
     }
 
     public function getDependencies(): array
     {
         return [
             TagFixtures::class,
+            SponsorFixtures::class,
+            MemberFixtures::class,
         ];
     }
 }
