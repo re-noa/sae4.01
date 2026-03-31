@@ -65,7 +65,6 @@ class EventType extends AbstractType
             ])
             ->add('organiser', EntityType::class, [
                 'class' => Member::class,
-                'mapped' => false,
                 'label' => 'Organisateur',
                 'placeholder' => 'Choisir un organisateur',
                 'choice_label' => function (Member $member) {
