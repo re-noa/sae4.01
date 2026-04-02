@@ -15,7 +15,7 @@
                         {{ include('event/_form.html.twig', {form: form, submit_label: 'Modifier un événement'}, with_context: false) }}
                     </div>
                 </div>
-                
+
                 {# Attendee management section #}
                 <div class="card shadow-sm">
                     <div class="card-header text-white" style="background-color: var(--primary-red);">
@@ -32,7 +32,7 @@
                                             {{ registration.member.firstName }} {{ registration.member.lastName }}
                                         </span>
                                         {% if registration.member != app.user %}
-                                            <a href="{{ path('app_event_remove_attendee', {id: event.id, attendeeId: registration.member.id}) }}" 
+                                            <a href="{{ path('app_event_remove_attendee', {id: event.id, attendeeId: registration.member.id}) }}"
                                                class="btn btn-sm btn-outline-danger"
                                                onclick="return confirm('Voulez-vous vraiment supprimer ce participant ?')">
                                                 <span class="material-symbols-outlined" style="font-size: 1rem;">close</span>

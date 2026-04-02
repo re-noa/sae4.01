@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\Event;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -16,7 +17,7 @@ class EventRepository extends ServiceEntityRepository
         parent::__construct($registry, Event::class);
     }
 
-    public function findByFilters(string $search = '', ?string $type = null, bool $isUpcoming = true, ?array $tagIds = null): array
+    public function findByFilters(string $search = '', ?string $type = null, bool $isUpcoming = true, ?array $tagIds = null, int $page = 1, int $limit = 10): Paginator
     {
         $qb = $this->createQueryBuilder('e')
             ->distinct()
@@ -48,7 +49,9 @@ class EventRepository extends ServiceEntityRepository
 
         $qb->orderBy('e.dateEvent', $isUpcoming ? 'ASC' : 'DESC');
 
-        return $qb->getQuery()->getResult();
+        $qb->setFirstResult(($page - 1) * $limit)->setMaxResults($limit);
+
+        return new Paginator($qb);
     }
 
     public function findUpcoming(int $limit = 5): array

@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\RegistrationRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Annotation\Groups;
 
 #[ORM\Entity(repositoryClass: RegistrationRepository::class)]
 #[ORM\UniqueConstraint(name: 'unique_registration', columns: ['member_id', 'event_id'])] // Empêche les doublons
@@ -18,6 +19,7 @@ class Registration
 
     #[ORM\ManyToOne(targetEntity: Member::class, inversedBy: 'registrations')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['api_participants_read'])]
     // J'ai retiré #[ORM\Id] ici
     private ?Member $member = null;
 
@@ -27,6 +29,7 @@ class Registration
     private ?Event $event = null;
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE)]
+    #[Groups(['api_participants_read'])]
     private ?\DateTime $registeredAt = null;
 
     #[ORM\Column]
