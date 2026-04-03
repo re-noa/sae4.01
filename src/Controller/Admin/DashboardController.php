@@ -39,27 +39,7 @@ class DashboardController extends AbstractDashboardController
     public function configureDashboard(): Dashboard
     {
         return Dashboard::new()
-            ->setTitle('<img src="/logo.png" alt="Logo" style="height:32px;"> Sacrée Tech');
-        // try to find another option to add logo and favicon than putting it in the public/ if it exists
-    }
-
-    public function configureAssets(): Assets
-    {
-        return Assets::new()
-            ->addHtmlContentToHead('<link rel="icon" href="/logo.ico">')
-            ->addHtmlContentToBody('
-            <script>
-                function waitForLogo() {
-                    const logo = document.querySelector("a.logo"); //only in desktop mode, a.responsive-logo for mobile
-                    if (logo) {
-                        logo.href = "/";
-                    } else {
-                        requestAnimationFrame(waitForLogo);
-                    }
-                }
-                waitForLogo();
-            </script>
-        ');
+            ->setTitle('Sacrée Tech');
     }
 
     public function configureMenuItems(): iterable
