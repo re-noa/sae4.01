@@ -4,10 +4,10 @@ namespace App\Factory;
 
 use App\DataFixtures\TagFixtures;
 use App\Entity\Event;
+use App\Entity\EventImage;
 use App\Enum\TypeEvent;
 use App\Repository\TagRepository;
 use Zenstruck\Foundry\Persistence\PersistentProxyObjectFactory;
-
 
 /**
  * THIS file generates both Events, Registrations and Feedbacks at the same time.
@@ -47,8 +47,6 @@ final class EventFactory extends PersistentProxyObjectFactory
             'Table Ronde : Tech & Culture' => 'Discussion sur l’impact des technologies dans l’art.',
         ];
 
-
-
         $pickedName = self::faker()->randomKey($events);
         $address = self::faker()->randomElement($adresses);
 
@@ -80,21 +78,6 @@ final class EventFactory extends PersistentProxyObjectFactory
     {
         return $this->afterPersist(function (Event $event): void {
             $tagNames = self::faker()->randomElements(TagFixtures::TAGS, rand(1, 3));
-            $feedbacks = [
-                'Très bon évènement, très intéressant',
-                'Super organisation, j’ai appris plein de choses',
-                'Intéressant mais trop court',
-                'Je recommande vivement !',
-                'Ambiance conviviale et instructive',
-                'Quelques points à améliorer sur la logistique',
-                'Conférencier passionnant et clair',
-                'Activités bien conçues et interactives',
-                'Excellente opportunité de networking',
-                'Contenu enrichissant, j’en veux plus',
-                'Le lieu était un peu difficile d’accès',
-                'Trop de monde pour bien profiter',
-                'Le timing n’était pas idéal',
-            ];
 
             foreach ($tagNames as $tagName) {
                 $tag = $this->tagRepository->findOneBy(['name' => $tagName]);
@@ -112,8 +95,10 @@ final class EventFactory extends PersistentProxyObjectFactory
             $nbParticipants = rand(0, min($max, $countMembers, 20));
 
             $registrations = [];
+
             if ($nbParticipants > 0) {
                 $members = MemberFactory::randomSet($nbParticipants);
+
                 foreach ($members as $member) {
                     $registrations[] = RegistrationFactory::new()->create([
                         'event' => $event,
@@ -121,6 +106,23 @@ final class EventFactory extends PersistentProxyObjectFactory
                     ]);
                 }
             }
+
+            $feedbacks = [
+                'Très bon évènement, très intéressant',
+                'Super organisation, j’ai appris plein de choses',
+                'Intéressant mais trop court',
+                'Je recommande vivement !',
+                'Ambiance conviviale et instructive',
+                'Quelques points à améliorer sur la logistique',
+                'Conférencier passionnant et clair',
+                'Activités bien conçues et interactives',
+                'Excellente opportunité de networking',
+                'Contenu enrichissant, j’en veux plus',
+                'Le lieu était un peu difficile d’accès',
+                'Trop de monde pour bien profiter',
+                'Le timing n’était pas idéal',
+            ];
+
             if (count($registrations) > 0) {
                 $nbFeedbacks = rand(0, min(3, count($registrations)));
 
@@ -139,6 +141,32 @@ final class EventFactory extends PersistentProxyObjectFactory
                             'grade' => FeedbackFactory::faker()->numberBetween(1, 5),
                         ]);
                     }
+                }
+            }
+
+            $nbImages = rand(0, 3);
+
+            if ($nbImages > 0) {
+                $projectDir = dirname(__DIR__, 2);
+
+                $images = [
+                    $projectDir.'/src/DataFixtures/Data/EventImages/EveImg1.jpg',
+                    $projectDir.'/src/DataFixtures/Data/EventImages/EveImg2.jpg',
+                    $projectDir.'/src/DataFixtures/Data/EventImages/EveImg3.jpg',
+                ];
+
+                for ($i = 0; $i < $nbImages; ++$i) {
+                    $path = $images[array_rand($images)];
+
+                    if (!file_exists($path)) {
+                        continue;
+                    }
+
+                    $img = new EventImage();
+                    $img->setImage(file_get_contents($path));
+                    $img->setMimeType('image/jpeg');
+
+                    $event->addImage($img);
                 }
             }
         });
