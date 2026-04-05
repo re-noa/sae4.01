@@ -89,11 +89,15 @@ class Event
     #[ORM\OneToOne(targetEntity: ForumTopic::class, cascade: ['persist', 'remove'])]
     private ?ForumTopic $forum = null;
 
+    #[ORM\OneToMany(targetEntity: EventImage::class, mappedBy: 'event', cascade: ['persist', 'remove'])]
+    private Collection $images;
+
     public function __construct()
     {
         $this->registrations = new ArrayCollection();
         $this->sponsors = new ArrayCollection();
         $this->tags = new ArrayCollection();
+        $this->images = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -326,5 +330,20 @@ class Event
     public function getAttendeeCount(): int
     {
         return $this->registrations->count();
+    }
+
+    public function getImages(): Collection
+    {
+        return $this->images;
+    }
+
+    public function addImage(EventImage $image): static
+    {
+        if (!$this->images->contains($image)) {
+            $this->images[] = $image;
+            $image->setEvent($this);
+        }
+
+        return $this;
     }
 }

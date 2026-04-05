@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Event;
+use App\Entity\EventImage;
 use App\Entity\Registration;
 use App\Form\EventType;
 use App\Repository\EventRepository;
@@ -11,6 +12,8 @@ use App\Repository\TagRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
@@ -136,9 +139,8 @@ final class EventController extends AbstractController
         $form = $this->createForm(EventType::class, $event);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $em->flush();
 
-            return $this->redirectToRoute('app_event_show', ['id' => $event->getId()]);
+            return $this->EventImageGestion($form, $event, $em);
         }
 
         return $this->render(
@@ -160,9 +162,8 @@ final class EventController extends AbstractController
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $em->persist($event);
-            $em->flush();
 
-            return $this->redirectToRoute('app_event_show', ['id' => $event->getId()]);
+            return $this->EventImageGestion($form, $event, $em);
         }
 
         return $this->render(
@@ -288,5 +289,30 @@ final class EventController extends AbstractController
             'organizedEvents' => $organizedEvents,
             'attendingEvents' => $attendingEvents,
         ]);
+    }
+
+    /**
+     * @param FormInterface $form
+     * @param Event                                 $event
+     * @param EntityManagerInterface                $em
+     * @return RedirectResponse
+     */
+    public function EventImageGestion(FormInterface $form, Event $event, EntityManagerInterface $em): RedirectResponse
+    {
+        $images = $form->get('images')->getData();
+
+        foreach ($images as $imageFile) {
+            $eventImage = new EventImage();
+
+            $eventImage->setImage(file_get_contents($imageFile->getPathname()));
+            $eventImage->setMimeType($imageFile->getMimeType());
+
+            $event->addImage($eventImage);
+
+            $em->persist($eventImage);
+        }
+        $em->flush();
+
+        return $this->redirectToRoute('app_event_show', ['id' => $event->getId()]);
     }
 }
