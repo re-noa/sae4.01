@@ -32,6 +32,7 @@ class MemberRepository extends ServiceEntityRepository implements PasswordUpgrad
         $this->getEntityManager()->persist($user);
         $this->getEntityManager()->flush();
     }
+
     public function findLatestRegistered(int $limit = 5): array
     {
         return $this->createQueryBuilder('m')

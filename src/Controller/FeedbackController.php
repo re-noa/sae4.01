@@ -30,6 +30,7 @@ final class FeedbackController extends AbstractController
 
         if (!$registration) {
             $this->addFlash('danger', 'Vous devez être inscrit pour laisser un avis.');
+
             return $this->redirectToRoute('app_event_show', ['id' => $event->getId()]);
         }
 

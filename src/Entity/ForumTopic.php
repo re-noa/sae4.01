@@ -146,6 +146,7 @@ class ForumTopic
     public function setEvent(?Event $event): static
     {
         $this->event = $event;
+
         return $this;
     }
 }

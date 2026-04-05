@@ -19,8 +19,8 @@ class Feedback
     private ?\DateTime $date = null;
 
     #[ORM\Column]
-    #[Assert\NotBlank(message: "La note est obligatoire.")]
-    #[Assert\Range(notInRangeMessage: "La note doit être entre {{ min }} et {{ max }}.", min: 1, max: 5)]
+    #[Assert\NotBlank(message: 'La note est obligatoire.')]
+    #[Assert\Range(notInRangeMessage: 'La note doit être entre {{ min }} et {{ max }}.', min: 1, max: 5)]
     private ?int $grade = null;
 
     #[ORM\Column(length: 255)]

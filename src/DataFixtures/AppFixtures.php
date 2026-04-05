@@ -24,7 +24,6 @@ class AppFixtures extends Fixture implements DependentFixtureInterface
             MemberFixtures::class,
             SponsorFixtures::class,
             EventFixtures::class,
-
         ];
     }
 }
