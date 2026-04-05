@@ -4,6 +4,12 @@ Ce dépôt contient l'application **Sacretech**, une plateforme communautaire d�
 
 ## Auteurs
 
+- re0055 - Noa RE
+- gros0067 - Nathan GROSS
+- math0097 - Antoine MATHIEU
+- jeud0004 - Mathis JEUDI
+- very0006 - Raphael VERY
+
 ## Sommaire
 1. [Accès rapide](#accès-rapide-)
 2. [Pré-requis](#pré-requis)
@@ -64,6 +70,17 @@ Pour que PhpStorm souligne les erreurs de style en rouge :
 2. Dépliez PHP CS Fixer.
 3. Dans "Configuration", pointez vers le fichier : [Dossier du projet]/vendor/bin/php-cs-fixer.
 4. Cochez "Custom configuration file" et sélectionnez le fichier .php-cs-fixer.php qui est à la racine du projet.
+
+### Docker
+
+Le projet est entièrement conteneurisé. Pour le lancer, vous n'avez besoin que de :
+
+- Docker et Docker Compose
+- Git (pour cloner le projet)
+
+Vous pouvez lancer les conteneurs avec `docker compose up -d`
+
+Accédez au serveur via l'adresse <http://localhost:8080/>
 
 ## Serveur Web Symfony
 
