@@ -28,8 +28,7 @@ if [ "$1" = 'php-fpm' ] || [ "$1" = 'bin/console' ] || { [ "$1" = 'php' ] && [ "
        echo "The db is now ready and reachable"
     fi
 
-    php bin/console doctrine:migrations:migrate --no-interaction
-    php bin/console doctrine:fixtures:load --no-interaction
+    php composer db
 fi
 
 exec docker-php-entrypoint "$@"
