@@ -1,10 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}
-    Liste des évènements
-    {% if search %}contenant <em class="text-secondary">{{ search }}</em>{% endif %}
-    {% if type %}de type <em class="text-secondary">{{ type }}</em>{% endif %}
-{% endblock %}
+{% block title %}Liste des évènements{% endblock %}
 
 {% block main %}
     <div class="container my-5 pt-5">
@@ -12,10 +8,13 @@
 
         <div class="d-flex flex-wrap flex-md-nowrap justify-content-between align-items-center mb-5 gap-2">
             <div class="d-flex flex-column flex-md-row gap-2 gap-md-1">
-                <div class="d-flex gap-1">
-                    <a href="{{ path('app_event', {type: 'meetup'}) }}" class="btn btn-edit py-1 d-flex align-items-center">Meetups</a>
-                    <a href="{{ path('app_event', {type: 'apero'}) }}" class="btn btn-edit py-1 d-flex align-items-center">Apéros</a>
+
+                <div class="d-flex gap-1" id="type-filters">
+                    <button class="btn btn-outline-dark py-1 filter-type" data-type="">Tous</button>
+                    <button class="btn btn-edit py-1 filter-type" data-type="meetup">Meetups</button>
+                    <button class="btn btn-edit py-1 filter-type" data-type="apero">Apéros</button>
                 </div>
+
                 <div class="d-flex gap-1">
                     <a href="{{ path('app_event_calendar') }}" class="btn btn-edit py-1 d-flex align-items-center">
                         <span class="material-symbols-outlined" style="vertical-align: middle;">calendar_month</span> Calendrier
@@ -24,6 +23,28 @@
                         <span class="material-symbols-outlined" style="vertical-align: middle;">map</span> Carte
                     </a>
                 </div>
+
+                <form id="filter-form">
+                    <div class="dropdown" data-bs-auto-close="outside">
+                        <button class="btn btn-dark dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            Filtrer par tag
+                        </button>
+                        <ul class="dropdown-menu p-3">
+                            {% for tag in tags %}
+                                <li>
+                                    <label>
+                                        <input type="checkbox" name="tags[]" value="{{ tag.id }}" class="tag-checkbox">
+                                        {{ tag.name }}
+                                    </label>
+                                </li>
+                            {% endfor %}
+                            <li class="mt-2">
+                                <button type="submit" class="btn btn-primary btn-sm w-100">Appliquer</button>
+                            </li>
+                        </ul>
+                    </div>
+                </form>
+
             </div>
             {% if is_granted('ROLE_ORGANISER') %}
                 <a href="{{ path('app_event_create') }}" class="btn btn-edit">
@@ -32,72 +53,157 @@
             {% endif %}
         </div>
 
-        <h2 class="mb-5">À venir</h2>
-        <div class="row mb-5">
-            {% for event in upcomingevents %}
-                <div class="col-md-4 mb-4">
-                    <div class="card h-100 shadow-theme hover-card border-0 p-3">
-                        <span class="badge text-bg-danger ms-auto">{{ event.typeEvent.name }}</span>
-                        <div class="card-body p-4 d-flex flex-column">
-                            <h3 class="card-title text-center text-primary-red mb-5">{{ event.name }}</h3>
-                            <p><span class="material-symbols-outlined" style="vertical-align: middle;">distance</span> {{ event.address }}, {{ event.city }}</p>
-                            <p><span class="material-symbols-outlined" style="vertical-align: middle;">calendar_month</span> {{ event.dateEvent|date('d/m/Y') }}</p>
-                            <p><span class="material-symbols-outlined" style="vertical-align: middle;">schedule</span> {{ event.startTime|date('H:i') }}</p>
-                            <p><span class="material-symbols-outlined" style="vertical-align: middle;">person</span> {{ event.registrations|length }}{% if event.maxNPeople %}/{{ event.maxNPeople }}{% endif %}</p>
+        <h2 class="mb-4">À venir</h2>
+        <div id="upcoming-events" class="row mb-3"></div>
+        <div id="upcoming-pagination" class="d-flex justify-content-center mb-5"></div>
 
-                            {% set avg = event.averageGrade %}
-                            <p>
-                                {% if avg %}
-                                    <span class="text-warning d-flex align-items-center">
-                                        <span class="material-symbols-outlined" style="font-size: 1.2rem;">star</span>
-                                        <span class="ms-1 fw-bold">{{ avg }}/5</span>
-                                    </span>
-                                {% else %}
-                                    <span class="text-muted" style="font-size: 0.9rem;">Aucun avis</span>
-                                {% endif %}
-                            </p>
+        <h2 class="mb-4">Passés</h2>
+        <div id="past-events" class="row mb-3"></div>
+        <div id="past-pagination" class="d-flex justify-content-center mb-5"></div>
 
-                            <div class="mt-auto text-center">
-                                <a href="{{ path('app_event_show', {id: event.id}) }}" class="btn btn-outline-danger rounded-pill px-4">Voir les détails</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            {% endfor %}
-        </div>
-
-        <h2 class="mb-5">Passés</h2>
-        <div class="row">
-            {% for event in pastevents %}
-                <div class="col-md-4 mb-4">
-                    <div class="card h-100 shadow-theme hover-card border-0 p-3">
-                        <span class="badge text-bg-danger ms-auto">{{ event.typeEvent.name }}</span>
-                        <div class="card-body p-4 d-flex flex-column">
-                            <h3 class="card-title text-center text-primary-red mb-1">{{ event.name }}</h3>
-                            <p><span class="material-symbols-outlined" style="vertical-align: middle;">distance</span> {{ event.address }}, {{ event.city }}</p>
-                            <p><span class="material-symbols-outlined" style="vertical-align: middle;">calendar_month</span> {{ event.dateEvent|date('d/m/Y') }}</p>
-                            <p><span class="material-symbols-outlined" style="vertical-align: middle;">schedule</span> {{ event.startTime|date('H:i') }}</p>
-                            <p><span class="material-symbols-outlined" style="vertical-align: middle;">person</span> {{ event.registrations|length }}{% if event.maxNPeople %}/{{ event.maxNPeople }}{% endif %}</p>
-
-                            {% set avg = event.averageGrade %}
-                            <p>
-                                {% if avg %}
-                                    <span class="text-warning d-flex align-items-center">
-                                        <span class="material-symbols-outlined" style="font-size: 1.2rem;">star</span>
-                                        <span class="ms-1 fw-bold">{{ avg }}/5</span>
-                                    </span>
-                                {% else %}
-                                    <span class="text-muted" style="font-size: 0.9rem;">Aucun avis</span>
-                                {% endif %}
-                            </p>
-
-                            <div class="mt-auto text-center">
-                                <a href="{{ path('app_event_show', {id: event.id}) }}" class="btn btn-outline-danger rounded-pill px-4">Voir les détails</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            {% endfor %}
-        </div>
     </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        const isOrganiser = {{ is_granted('ROLE_ORGANISER') ? 'true' : 'false' }};
+
+        let currentType = '';
+        let currentTags = [];
+        let upcomingPage = 1;
+        let pastPage = 1;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadEvents(true, upcomingPage);
+            loadEvents(false, pastPage);
+
+            document.querySelectorAll('.filter-type').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    currentType = e.target.getAttribute('data-type');
+                    upcomingPage = 1; pastPage = 1;
+                    loadEvents(true, upcomingPage);
+                    loadEvents(false, pastPage);
+                });
+            });
+
+            document.getElementById('filter-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                currentTags = Array.from(document.querySelectorAll('.tag-checkbox:checked')).map(cb => cb.value);
+                upcomingPage = 1; pastPage = 1;
+                loadEvents(true, upcomingPage);
+                loadEvents(false, pastPage);
+            });
+        });
+
+        function loadEvents(isUpcoming, page) {
+            const containerId = isUpcoming ? 'upcoming-events' : 'past-events';
+            const paginationId = isUpcoming ? 'upcoming-pagination' : 'past-pagination';
+            const container = document.getElementById(containerId);
+
+            container.innerHTML = '<div class="col-12 text-center my-5"><div class="spinner-border text-danger" role="status"></div></div>';
+
+            let url = `/api/events?upcoming=${isUpcoming ? 1 : 0}&page=${page}&limit=6`;
+            if (currentType) url += `&type=${currentType}`;
+            currentTags.forEach(tagId => { url += `&tags[]=${tagId}`; });
+
+            fetch(url)
+                .then(response => response.json())
+                .then(response => {
+                    renderEvents(response.data, container, isUpcoming);
+                    renderPagination(response.meta, isUpcoming, paginationId);
+                })
+                .catch(error => {
+                    console.error("Erreur API:", error);
+                    container.innerHTML = '<div class="alert alert-danger col-12">Erreur lors du chargement des événements.</div>';
+                });
+        }
+
+        function renderEvents(events, container, isUpcoming) {
+            if (events.length === 0) {
+                container.innerHTML = `<div class="col-12"><p class="text-muted">Aucun événement ${isUpcoming ? 'à venir' : 'passé'} trouvé.</p></div>`;
+                return;
+            }
+
+            let html = '';
+            events.forEach(event => {
+                const dateObj = new Date(event.dateEvent);
+                const dateStr = dateObj.toLocaleDateString('fr-FR');
+                const timeObj = new Date(event.startTime);
+                const timeStr = timeObj.toLocaleTimeString('fr-FR', {hour: '2-digit', minute:'2-digit'});
+
+                const starsHtml = event.averageGrade
+                    ? `<span class="text-warning d-flex align-items-center"><span class="material-symbols-outlined" style="font-size: 1.2rem;">star</span><span class="ms-1 fw-bold">${event.averageGrade}/5</span></span>`
+                    : `<span class="text-muted" style="font-size: 0.9rem;">Aucun avis</span>`;
+
+                let tagsHtml = event.tags ? event.tags.slice(0,3).map(t => `<span class="badge bg-secondary">${t.name}</span>`).join(' ') : '';
+                if (event.tags && event.tags.length > 3) tagsHtml += ` <span class="badge bg-light text-dark">+${event.tags.length - 3}</span>`;
+
+                const actionButtons = (isOrganiser && isUpcoming) ? `
+                    <div class="mt-auto d-flex justify-content-center gap-2 flex-wrap">
+                        <a href="/event/${event.id}/update" class="btn btn-outline-primary rounded-pill px-3 d-flex align-items-center gap-1">
+                            <span class="material-symbols-outlined">edit</span> Modifier
+                        </a>
+                        <a href="/event/${event.id}/delete" class="btn btn-outline-danger rounded-pill px-3 d-flex align-items-center gap-1">
+                            <span class="material-symbols-outlined">delete</span> Supprimer
+                        </a>
+                    </div>
+                ` : `<div class="mt-auto text-center"><a href="/event/${event.id}" class="btn btn-outline-danger rounded-pill px-4">Voir les détails</a></div>`;
+
+                html += `
+        <div class="col-md-4 mb-4">
+            <a href="/event/${event.id}" class="text-decoration-none text-dark">
+                <div class="card h-100 shadow-theme hover-card border-0 p-3">
+                    <span class="badge text-bg-danger ms-auto">${event.typeEvent || 'Autre'}</span>
+                    <div class="card-body p-4 d-flex flex-column">
+                        <h3 class="card-title text-center text-primary-red mb-5">${event.name}</h3>
+                        <div class="d-flex flex-wrap gap-1 mb-2">${tagsHtml}</div>
+                        <p><span class="material-symbols-outlined" style="vertical-align: middle;">distance</span> ${event.address}, ${event.city}</p>
+                        <p><span class="material-symbols-outlined" style="vertical-align: middle;">calendar_month</span> ${dateStr}</p>
+                        <p><span class="material-symbols-outlined" style="vertical-align: middle;">schedule</span> ${timeStr}</p>
+                        <p><span class="material-symbols-outlined" style="vertical-align: middle;">person</span> ${event.attendeeCount || 0}${event.maxNPeople ? '/' + event.maxNPeople : ''}</p>
+                        <p>${starsHtml}</p>
+                        ${actionButtons}
+                    </div>
+                </div>
+            </a>
+        </div>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function renderPagination(meta, isUpcoming, paginationId) {
+            const container = document.getElementById(paginationId);
+            if (meta.total_pages <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+
+            let html = '<div class="d-flex justify-content-center gap-2">';
+
+            if (meta.current_page === 1) {
+                html += '<button type="button" class="btn btn-outline-secondary rounded-pill px-3" disabled>Précédent</button>';
+            } else {
+                html += `<button type="button" class="btn btn-outline-danger rounded-pill px-3" onclick="changePage(${isUpcoming}, ${meta.current_page - 1})">Précédent</button>`;
+            }
+
+            html += `<span class="btn btn-danger rounded-pill px-3 text-white" style="pointer-events: none;">Page ${meta.current_page} sur ${meta.total_pages}</span>`;
+
+            if (meta.current_page === meta.total_pages) {
+                html += '<button type="button" class="btn btn-outline-secondary rounded-pill px-3" disabled>Suivant</button>';
+            } else {
+                html += `<button type="button" class="btn btn-outline-danger rounded-pill px-3" onclick="changePage(${isUpcoming}, ${meta.current_page + 1})">Suivant</button>`;
+            }
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        window.changePage = function(isUpcoming, newPage) {
+            if (isUpcoming) upcomingPage = newPage;
+            else pastPage = newPage;
+            loadEvents(isUpcoming, newPage);
+        };
+    </script>
 {% endblock %}

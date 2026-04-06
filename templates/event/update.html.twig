@@ -7,12 +7,44 @@
     <div class="container mt-5">
         <div class="row justify-content-center">
             <div class="col-md-8">
-                <div class="card shadow-sm">
+                <div class="card shadow-sm mb-4">
                     <div class="card-header text-white" style="background-color: var(--primary-red);">
                         <h1 class="h3 mb-0">Modification d'un événement</h1>
                     </div>
                     <div class="card-body">
                         {{ include('event/_form.html.twig', {form: form, submit_label: 'Modifier un événement'}, with_context: false) }}
+                    </div>
+                </div>
+
+                {# Attendee management section #}
+                <div class="card shadow-sm">
+                    <div class="card-header text-white" style="background-color: var(--primary-red);">
+                        <h1 class="h3 mb-0">Gestion des participants</h1>
+                    </div>
+                    <div class="card-body">
+                        {% if event.registrations|length > 0 %}
+                            <p class="mb-3">Nombre de participants : <strong>{{ event.registrations|length }}</strong></p>
+                            <ul class="list-group">
+                                {% for registration in event.registrations %}
+                                    <li class="list-group-item d-flex align-items-center justify-content-between">
+                                        <span>
+                                            <span class="material-symbols-outlined" style="font-size: 1.25rem; vertical-align: middle; margin-right: 0.5rem;">person</span>
+                                            {{ registration.member.firstName }} {{ registration.member.lastName }}
+                                        </span>
+                                        {% if registration.member != app.user %}
+                                            <a href="{{ path('app_event_remove_attendee', {id: event.id, attendeeId: registration.member.id}) }}"
+                                               class="btn btn-sm btn-outline-danger"
+                                               onclick="return confirm('Voulez-vous vraiment supprimer ce participant ?')">
+                                                <span class="material-symbols-outlined" style="font-size: 1rem;">close</span>
+                                                Retirer
+                                            </a>
+                                        {% endif %}
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="text-muted">Aucun participant inscrit pour le moment.</p>
+                        {% endif %}
                     </div>
                 </div>
             </div>

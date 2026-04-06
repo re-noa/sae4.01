@@ -2,31 +2,50 @@
 
 namespace App\Controller;
 
+use App\Entity\ForumCategory;
 use App\Entity\ForumPost;
 use App\Entity\ForumTopic;
+use App\Entity\Member;
 use App\Form\ForumPostType;
 use App\Form\ForumTopicType;
+use App\Repository\ForumCategoryRepository;
 use App\Repository\ForumTopicRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/forum')]
 class ForumController extends AbstractController
 {
-    #[Route('/', name: 'app_forum_index', methods: ['GET'])]
-    public function index(ForumTopicRepository $forumTopicRepository): Response
+    #[Route('/', name: 'app_forum_index')]
+    public function index(Request $request, ForumTopicRepository $repo, ForumCategoryRepository $catRepo): Response
     {
+        $categoryId = $request->query->get('category');
+
+        $topics = $repo->findByCategory($categoryId);
+        $categories = $catRepo->findAll();
+
         return $this->render('forum/index.html.twig', [
-            'topics' => $forumTopicRepository->findBy([], ['createdAt' => 'DESC']),
+            'topics' => $topics,
+            'categories' => $categories,
+            'currentCategory' => $categoryId,
+        ]);
+    }
+
+    #[Route('/category/{id}', name: 'app_forum_category_show', methods: ['GET'])]
+    public function showCategory(ForumCategory $category, ForumTopicRepository $topicRepo): Response
+    {
+        $topics = $topicRepo->findBy(['category' => $category]);
+
+        return $this->render('forum/category.html.twig', [
+            'category' => $category,
+            'topics' => $topics,
         ]);
     }
 
     #[Route('/new', name: 'app_forum_new', methods: ['GET', 'POST'])]
-    #[IsGranted('ROLE_USER')]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
         $topic = new ForumTopic();
@@ -54,7 +73,7 @@ class ForumController extends AbstractController
         $form = $this->createForm(ForumPostType::class, $post);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid() && $this->getUser()) {
+        if ($form->isSubmitted() && $form->isValid()) {
             $post->setAuthor($this->getUser());
             $post->setTopic($topic);
             $entityManager->persist($post);
@@ -63,9 +82,64 @@ class ForumController extends AbstractController
             return $this->redirectToRoute('app_forum_show', ['id' => $topic->getId()], Response::HTTP_SEE_OTHER);
         }
 
+        $isOrganiser = $this->isEventOrganiser($topic);
+
         return $this->render('forum/show.html.twig', [
             'topic' => $topic,
             'form' => $form,
+            'isOrganiser' => $isOrganiser,
         ]);
+    }
+
+    #[Route('/post/{id}/delete', name: 'app_forum_post_delete', methods: ['POST'])]
+    public function deletePost(ForumPost $post, EntityManagerInterface $entityManager): Response
+    {
+        $topic = $post->getTopic();
+
+        if (!$this->isEventOrganiser($topic)) {
+            throw $this->createAccessDeniedException('Vous n\'êtes pas autorisé à supprimer ce message.');
+        }
+
+        $entityManager->remove($post);
+        $entityManager->flush();
+
+        $this->addFlash('success', 'Message supprimé avec succès.');
+
+        return $this->redirectToRoute('app_forum_show', ['id' => $topic->getId()]);
+    }
+
+    #[Route('/topic/{id}/delete', name: 'app_forum_topic_delete', methods: ['POST'])]
+    public function deleteTopic(ForumTopic $topic, EntityManagerInterface $entityManager): Response
+    {
+        if (!$this->isEventOrganiser($topic)) {
+            throw $this->createAccessDeniedException('Vous n\'êtes pas autorisé à supprimer ce sujet.');
+        }
+
+        $event = $topic->getEvent();
+        if ($event) {
+            $event->setForum(null);
+        }
+
+        $entityManager->remove($topic);
+        $entityManager->flush();
+
+        $this->addFlash('success', 'Sujet supprimé avec succès.');
+
+        return $this->redirectToRoute('app_forum_index');
+    }
+
+    private function isEventOrganiser(ForumTopic $topic): bool
+    {
+        $user = $this->getUser();
+        if (!$user instanceof Member) {
+            return false;
+        }
+
+        $event = $topic->getEvent();
+        if (!$event) {
+            return false;
+        }
+
+        return $event->getOrganiser() === $user;
     }
 }

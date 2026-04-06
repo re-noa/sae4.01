@@ -45,7 +45,7 @@
     {{ form_row(form.organiser, {label: 'Organisateur'}) }}
 </div>
 
-<div class="dropdown">
+<div class="dropdown mb-3">
     <button class="btn btn-dark dropdown-toggle w-100 text-start d-flex justify-content-between align-items-center"
             type="button"
             id="dropdownSponsors"
@@ -57,10 +57,26 @@
 
     <div class="dropdown-menu p-3 w-100 shadow-sm" aria-labelledby="dropdownSponsors" style="max-height: 200px; overflow-y: auto;">
     {{ form_row(form.sponsors, {label: 'Sponsor(s)'}) }}
+    </div>
+</div>
+
+<div class="dropdown mb-4">
+    <button class="btn btn-dark dropdown-toggle w-100 text-start d-flex justify-content-between align-items-center"
+            type="button"
+            id="dropdownTags"
+            data-bs-toggle="dropdown"
+            data-bs-auto-close="outside"
+            aria-expanded="false">
+        Sélectionner les technologies / langages
+    </button>
+
+    <div class="dropdown-menu p-3 w-100 shadow-sm" aria-labelledby="dropdownTags" style="max-height: 200px; overflow-y: auto;">
+        {{ form_row(form.tags, {label: 'Tag(s)'}) }}
+    </div>
 </div>
 
 <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
-    <a href="{{ path('app_event') }}" class="btn btn-secondary me-md-2 d-flex align-items-center">
+    <a href="{{ event is defined and event.id ? path('app_event_my_events') : path('app_event') }}" class="btn btn-secondary me-md-2 d-flex align-items-center">
         <span class="material-symbols-outlined me-1">arrow_back</span> Annuler
     </a>
     <button type="submit" class="btn btn-primary d-flex align-items-center">

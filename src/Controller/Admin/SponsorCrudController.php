@@ -3,16 +3,13 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Sponsor;
-use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
-use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
-use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextEditorField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\UrlField;
 
-class SponsorCrudController extends AbstractCrudController
+class SponsorCrudController extends BaseCrudController
 {
     public static function getEntityFqcn(): string
     {
@@ -21,17 +18,11 @@ class SponsorCrudController extends AbstractCrudController
 
     public function configureCrud(Crud $crud): Crud
     {
+        $crud = parent::configureCrud($crud);
+
         return $crud
             ->setEntityLabelInSingular('Sponsor')
             ->setEntityLabelInPlural('Sponsors')
-        ;
-    }
-
-    public function configureActions(Actions $actions): Actions
-    {
-        return $actions
-            ->add(Crud::PAGE_NEW, Action::INDEX)
-            ->add(Crud::PAGE_EDIT, Action::INDEX)
         ;
     }
 

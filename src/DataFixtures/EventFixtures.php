@@ -5,13 +5,15 @@ namespace App\DataFixtures;
 use App\Enum\TypeEvent;
 use App\Factory\EventFactory;
 use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
 
-class EventFixtures extends Fixture
+class EventFixtures extends Fixture implements DependentFixtureInterface
 {
     public function load(ObjectManager $manager): void
     {
-        EventFactory::createSequence([
+        // My two tests
+        $manualEvents = [
             [
                 'name' => 'AA - TechEvent',
                 'typeEvent' => TypeEvent::APERO,
@@ -32,6 +34,21 @@ class EventFixtures extends Fixture
                 'startTime' => \DateTime::createFromFormat('H:i', '19:30'),
                 'maxNPeople' => 30,
             ],
-        ]);
+        ];
+
+        foreach ($manualEvents as $eventData) {
+            EventFactory::createOne($eventData);
+        }
+
+        EventFactory::createMany(20);
+    }
+
+    public function getDependencies(): array
+    {
+        return [
+            TagFixtures::class,
+            SponsorFixtures::class,
+            MemberFixtures::class,
+        ];
     }
 }

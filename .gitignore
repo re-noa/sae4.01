@@ -1,4 +1,4 @@
-.idea
+/.idea/
 ###> symfony/framework-bundle ###
 /.env.local
 /.env.local.php
@@ -19,9 +19,6 @@
 /assets/vendor/
 ###< symfony/asset-mapper ###
 
-/.php-cs-fixer.php
-/.php-cs-fixer.cache
-
 ###> friendsofphp/php-cs-fixer ###
 /.php-cs-fixer.php
 /.php-cs-fixer.cache
@@ -33,3 +30,9 @@
 
 ###> symfony/http-client ###
 config/packages/http_client.yaml
+
+
+### Temp and lock files
+*.tmp
+*.swp
+*~

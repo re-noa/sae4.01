@@ -11,6 +11,7 @@ use Doctrine\ORM\Mapping\DiscriminatorMap;
 use Doctrine\ORM\Mapping\InheritanceType;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Serializer\Annotation\Groups;
 
 #[ORM\Entity(repositoryClass: MemberRepository::class)]
 #[ORM\Table(name: '`member`')]
@@ -37,9 +38,11 @@ class Member implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $sha512Pass = null;
 
     #[ORM\Column(length: 30)]
+    #[Groups(['api_participants_read'])]
     private ?string $firstName = null;
 
     #[ORM\Column(length: 30)]
+    #[Groups(['api_participants_read'])]
     private ?string $lastName = null;
 
     #[ORM\Column(length: 128, nullable: true)]
@@ -57,7 +60,7 @@ class Member implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: 'blob', nullable: true)]
     private $profilePicture;
 
-    #[ORM\OneToMany(mappedBy: 'member', targetEntity: Registration::class, orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: Registration::class, mappedBy: 'member', orphanRemoval: true)]
     private Collection $registrations;
 
     #[ORM\OneToMany(
@@ -75,6 +78,9 @@ class Member implements UserInterface, PasswordAuthenticatedUserInterface
         orphanRemoval: true
     )]
     private Collection $forumPosts;
+
+    #[ORM\OneToMany(targetEntity: ForumReport::class, mappedBy: 'author', cascade: ['remove'], orphanRemoval: true)]
+    private Collection $forumReports;
 
     public function getId(): ?int
     {
@@ -256,6 +262,7 @@ class Member implements UserInterface, PasswordAuthenticatedUserInterface
         $this->registrations = new ArrayCollection();
         $this->forumTopics = new ArrayCollection();
         $this->forumPosts = new ArrayCollection();
+        $this->forumReports = new ArrayCollection();
     }
 
     /**
@@ -320,6 +327,36 @@ class Member implements UserInterface, PasswordAuthenticatedUserInterface
             // set the owning side to null (unless already changed)
             if ($forumPost->getAuthor() === $this) {
                 $forumPost->setAuthor(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, ForumReport>
+     */
+    public function getForumReports(): Collection
+    {
+        return $this->forumReports;
+    }
+
+    public function addForumReport(ForumReport $forumReport): static
+    {
+        if (!$this->forumReports->contains($forumReport)) {
+            $this->forumReports->add($forumReport);
+            $forumReport->setAuthor($this);
+        }
+
+        return $this;
+    }
+
+    public function removeForumReport(ForumReport $forumReport): static
+    {
+        if ($this->forumReports->removeElement($forumReport)) {
+            // set the owning side to null (unless already changed)
+            if ($forumReport->getAuthor() === $this) {
+                $forumReport->setAuthor(null);
             }
         }
 

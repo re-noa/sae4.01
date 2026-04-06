@@ -13,185 +13,163 @@
     </a>
 
     <div class="container my-5">
+
         <div class="d-flex justify-content-center align-items-center flex-wrap gap-3 mb-4">
             <h1 class="event-page-title mb-0">{{ event.name }}</h1>
             <span class="badge text-bg-danger"
-                  style="
-              font-size: 1rem;
-              padding: 0.4rem 0.8rem;
-              border-radius: 10px;
-              display: inline-flex;
-              align-items: center;
-              justify-content: center;
-              line-height: 1;
-              text-transform: uppercase;
-          ">
-        {{ event.typeEvent.value }}
-    </span>
+                  style="font-size:1rem;padding:0.4rem 0.8rem;border-radius:10px;">
+            {{ event.typeEvent.value }}
+        </span>
         </div>
 
         <div class="row mb-5 justify-content-between">
             <div class="col-md-12 d-flex justify-content-end align-items-center">
                 {% if is_granted('ROLE_ORGANISER') %}
                     <a href="{{ path('app_event_update', {id: event.id}) }}" class="btn btn-primary me-2">
-                        <span class="material-symbols-outlined me-1 material-icon">edit</span> Modifier
+                        Modifier
                     </a>
-
                     <a href="{{ path('app_event_delete', {id: event.id}) }}" class="btn btn-primary me-2">
-                        <span class="material-symbols-outlined me-1 material-icon">delete</span> Supprimer
+                        Supprimer
                     </a>
                 {% endif %}
             </div>
         </div>
 
         <div class="p-4 bg-light rounded shadow-sm border-start border-4 border-danger mb-5">
-            <h3 class="text-primary-red mb-3">Description</h3>
-            <hr class="mt-3 mb-0">
-            <p class="description-text mt-0 mb-0" style="font-size: 1rem; line-height: 1.45;">
-                {{ event.description ?? 'Aucune description disponible pour cet événement.' }}
+            <h3>Description</h3>
+            <p class="mt-3">
+                {{ event.description ?? 'Aucune description disponible.' }}
             </p>
+
+            {% if event.tags|length > 0 %}
+                <div class="mt-3">
+                    {% for tag in event.tags %}
+                        <span class="btn btn-primary btn-sm me-2 mb-2">
+                        {{ tag.name }}
+                    </span>
+                    {% endfor %}
+                </div>
+            {% endif %}
         </div>
 
-        <div class="d-flex flex-lg-row flex-column mb-5" style="gap: 2rem;">
-            <div class="col-lg-6 p-0">
-                <div class="info-card shadow-theme mb-4">
-                    <h3 class="text-primary-red mt-0 mb-3">Détails</h3>
-                    <hr>
-                    <dl class="row mb-0">
+        <div class="d-flex flex-lg-row flex-column mb-5" style="gap:2rem;">
 
-                        <dt class="col-sm-4 text-secondary">Date :</dt>
+            <div class="col-lg-6">
+
+                <div class="info-card shadow-theme mb-4">
+                    <h3>Détails</h3>
+                    <dl class="row">
+
+                        <dt class="col-sm-4">Date :</dt>
                         <dd class="col-sm-8">{{ event.dateEvent|date('d/m/Y') }}</dd>
 
-                        <dt class="col-sm-4 text-secondary">Début :</dt>
+                        <dt class="col-sm-4">Début :</dt>
                         <dd class="col-sm-8">{{ event.startTime|date('H:i') }}</dd>
 
-                        <dt class="col-sm-4 text-secondary">Fin :</dt>
+                        <dt class="col-sm-4">Fin :</dt>
                         <dd class="col-sm-8">{{ event.endTime ? event.endTime|date('H:i') : '--:--' }}</dd>
 
-                        <dt class="col-sm-4 text-secondary">Participants :</dt>
+                        <dt class="col-sm-4">Participants :</dt>
                         <dd class="col-sm-8">
                             {{ event.registrations|length }}
                             {% if event.maxNPeople %}/{{ event.maxNPeople }}{% endif %}
                         </dd>
 
-                        <dt class="col-sm-4 text-secondary">Organisateur :</dt>
-                        <dd class="col-sm-8">{{ event.organiser ?? 'Non renseigné' }}</dd>
+                        {% set canSeeAttendees = app.user and (event.organiser == app.user or isRegistered) %}
 
-                        <dt class="col-sm-4 text-secondary">Sponsors :</dt>
-                        <dd class="col-sm-8">
-                            {% if event.sponsors|length > 0 %}
-                                {% for sponsor in event.sponsors %}
-                                    <a href="{{ path('app_sponsor_show', {id: sponsor.id}) }}"
-                                       class="btn btn-primary me-2 mb-2">
-                                        {{ sponsor.name }}
-                                    </a>
-                                {% endfor %}
-                            {% else %}
-                                <span class="text-muted">Aucun sponsor</span>
-                            {% endif %}
-                        </dd>
+                        {% if event.registrations|length > 0 and canSeeAttendees %}
+                            <dt class="col-sm-4">Liste :</dt>
+                            <dd class="col-sm-8">
+                                <ul>
+                                    {% for r in event.registrations %}
+                                        <li>{{ r.member.firstName }} {{ r.member.lastName }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </dd>
+                        {% endif %}
+
+                        <dt class="col-sm-4">Organisateur :</dt>
+                        <dd class="col-sm-8">{{ event.organiser }}</dd>
 
                     </dl>
                 </div>
 
-                <div class="info-card shadow-theme">
-                    <h3 class="text-primary-red mt-0 mb-3">Localisation</h3>
-                    <hr>
-                    <dl class="row mb-0">
-
-                        <dt class="col-sm-4 text-secondary">Adresse :</dt>
-                        <dd class="col-sm-8">{{ event.address }}</dd>
-
-                        <dt class="col-sm-4 text-secondary">Code postal :</dt>
-                        <dd class="col-sm-8">{{ event.postalCode }}</dd>
-
-                        <dt class="col-sm-4 text-secondary">Ville :</dt>
-                        <dd class="col-sm-8">{{ event.city }}</dd>
-
-                    </dl>
+                <div class="info-card shadow-theme mb-4">
+                    <h3>Localisation</h3>
+                    <p>{{ event.address }}, {{ event.postalCode }} {{ event.city }}</p>
                 </div>
 
             </div>
 
-            <div class="col-lg-6 d-flex align-items-center justify-content-center p-0">
-                <div style="width: 100%; height: 400px; border-radius: 20px; overflow: hidden;">
-                    <iframe
-                        width="100%"
-                        height="100%"
-                        style="border:0;"
-                        loading="lazy"
-                        allowfullscreen
-                        referrerpolicy="no-referrer-when-downgrade"
-                        src="https://maps.google.com/maps?q={{ event.address|url_encode }}+{{ event.postalCode|url_encode }}+{{ event.city|url_encode }}&output=embed">
-                    </iframe>
-                </div>
+            <div class="col-lg-6">
+                <iframe
+                    width="100%" height="300"
+                    style="border:0;border-radius:10px;"
+                    src="https://maps.google.com/maps?q={{ event.address|url_encode }}+{{ event.city|url_encode }}&output=embed">
+                </iframe>
+
+                {% if event.images|length > 0 %}
+                    <div id="carouselEvent" class="carousel slide mb-4">
+                        <div class="carousel-inner">
+
+                            {% for image in event.images %}
+                                <div class="carousel-item {{ loop.first ? 'active' }}">
+                                    <img src="data:{{ image.mimeType }};base64,{{ image.base64 }}"
+                                         class="d-block w-100 rounded"
+                                         style="max-height:400px; object-fit:cover;"
+                                         alt="Images de l'évènement">
+                                </div>
+                            {% endfor %}
+
+                        </div>
+
+                        <button class="carousel-control-prev" data-bs-target="#carouselEvent" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon"></span>
+                        </button>
+                        <button class="carousel-control-next" data-bs-target="#carouselEvent" data-bs-slide="next">
+                            <span class="carousel-control-next-icon"></span>
+                        </button>
+                    </div>
+                {% endif %}
+
+
+
             </div>
         </div>
 
         <div class="text-center mt-5">
             {% if app.user %}
                 {% if isRegistered %}
-                    <a href="{{ path('app_event_unregister', {id: event.id}) }}" class="btn btn-warning btn-lg rounded-pill px-5">
+                    <a href="{{ path('app_event_unregister', {id: event.id}) }}" class="btn btn-warning">
                         Se désinscrire
                     </a>
                 {% else %}
-                    <a href="{{ path('app_event_register', {id: event.id}) }}" class="btn btn-primary btn-lg rounded-pill px-5">
+                    <a href="{{ path('app_event_register', {id: event.id}) }}" class="btn btn-primary">
                         S'inscrire
                     </a>
                 {% endif %}
             {% else %}
-                <a href="{{ path('app_login') }}" class="btn btn-primary rounded-pill px-4 shadow-sm">
-                    <span class="material-symbols-outlined align-middle me-1">login</span>
+                <a href="{{ path('app_login') }}" class="btn btn-primary">
                     Connectez-vous pour vous inscrire
                 </a>
-            {% endif %}
-
-            {% if isFullAttempt %}
-                <p class="text-danger mt-3">L’événement est complet.</p>
             {% endif %}
         </div>
 
         <div class="container mt-5 pt-5 border-top text-center">
-            <h2 class="mb-4 text-center">Ce que les participants en pensent</h2>
+            <h2>Avis</h2>
 
-            {% if app.user %}
-                {% if isRegistered %}
-                    {% set hasFeedback = event.registrations|filter(r => r.member == app.user and r.feedback is not null)|length > 0 %}
-                    <a href="{{ path('app_create_feedback', {id: event.id}) }}" class="btn btn-primary rounded-pill px-4 shadow-sm">
-                        <span class="material-symbols-outlined align-middle me-1">rate_review</span>
-                        {{ hasFeedback ? 'Modifier mon avis' : 'Donner un avis' }}
-                    </a>
-                {% else %}
-                    <button class="btn btn-secondary rounded-pill px-4 shadow-sm" disabled>
-                        <span class="material-symbols-outlined align-middle me-1">lock</span>
-                        Réservé aux inscrits
-                    </button>
-                {% endif %}
-            {% else %}
-                <a href="{{ path('app_login') }}" class="btn btn-primary rounded-pill px-4 shadow-sm">
-                    <span class="material-symbols-outlined align-middle me-1">rate_review</span>
-                    Connectez-vous pour donner un avis
+            {% if app.user and isRegistered %}
+                <a href="{{ path('app_create_feedback', {id: event.id}) }}" class="btn btn-primary">
+                    Donner un avis
                 </a>
             {% endif %}
 
-            <div class="d-flex justify-content-center align-items-center mb-3 mt-4">
-                {% set avg = event.averageGrade %}
-                {% if avg is not null %}
-                    <div class="text-warning d-flex align-items-center">
-                        {% for i in 1..5 %}
-                            <span class="material-symbols-outlined">
-                                {{ i <= avg|round(0, 'floor') ? 'star' : (avg > i - 1 and avg < i ? 'star_half' : 'star_outline') }}
-                            </span>
-                        {% endfor %}
-                        <span class="ms-2 fw-bold text-dark">{{ avg }}/5</span>
-                    </div>
-                    <span class="text-muted ms-2">
-                        ({{ event.registrations|filter(r => r.feedback is not null)|length }} avis)
-                    </span>
-                {% endif %}
-            </div>
+            {% set avg = event.averageGrade %}
+            {% if avg %}
+                <p class="mt-3">{{ avg }}/5</p>
+            {% endif %}
 
-            <div class="container mt-5">
+            <div class="mt-4">
                 {{ render(controller('App\\Controller\\FeedbackController::list', {event: event})) }}
             </div>
         </div>

@@ -38,4 +38,19 @@ class ForumTopicRepository extends ServiceEntityRepository
             $this->getEntityManager()->flush();
         }
     }
+
+    public function findByCategory(?int $categoryId): array
+    {
+        $qb = $this->createQueryBuilder('t')
+            ->leftJoin('t.category', 'c')
+            ->addSelect('c')
+            ->orderBy('t.createdAt', 'DESC');
+
+        if ($categoryId) {
+            $qb->andWhere('c.id = :cat')
+                ->setParameter('cat', $categoryId);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
 }

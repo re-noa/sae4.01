@@ -3,36 +3,28 @@
 namespace App\Controller;
 
 use App\Entity\Event;
+use App\Entity\EventImage;
 use App\Entity\Registration;
 use App\Form\EventType;
 use App\Repository\EventRepository;
 use App\Repository\RegistrationRepository;
+use App\Repository\TagRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class EventController extends AbstractController
 {
     #[Route('/event', name: 'app_event')]
-    public function index(
-        EventRepository $eventRepository,
-        #[MapQueryParameter] string $search = '',
-        #[MapQueryParameter] ?string $type = null,
-    ): Response {
-        $upcomingEvents = $eventRepository->findByFilters($search, $type);
-        $pastEvents = $eventRepository->findByFilters($search, $type, false);
-
+    public function index(TagRepository $tagRepository): Response
+    {
         return $this->render('event/index.html.twig', [
-            'search' => $search,
-            'type' => $type,
-            'upcomingevents' => $upcomingEvents,
-            'pastevents' => $pastEvents,
-            'events' => $eventRepository->findAll(),
+            'tags' => $tagRepository->findBy([], ['name' => 'ASC']),
         ]);
     }
 
@@ -63,16 +55,6 @@ final class EventController extends AbstractController
     public function register(Event $event, RegistrationRepository $regRepo, EntityManagerInterface $em): Response
     {
         $user = $this->getUser();
-
-        // Vérifier si l'utilisateur est connecté
-        if (!$user) {
-            return $this->redirectToRoute('app_event_show', ['id' => $event->getId()]);
-        }
-
-        // Vérifier s'il s'agit bien d'un Member ou Organiser
-        if (!$user instanceof \App\Entity\Member) {
-            throw $this->createAccessDeniedException('Utilisateur invalide.');
-        }
 
         // Vérifier si membre déjà inscrit
         $existing = $regRepo->findOneBy([
@@ -107,11 +89,6 @@ final class EventController extends AbstractController
     {
         $user = $this->getUser();
 
-        // Vérifie que l'utilisateur est connecté et valide
-        if (!$user instanceof \App\Entity\Member) {
-            return $this->redirectToRoute('app_event_show', ['id' => $event->getId()]);
-        }
-
         // Cherche si une inscription existe déjà
         $registration = $regRepo->findOneBy([
             'event' => $event,
@@ -127,7 +104,30 @@ final class EventController extends AbstractController
         return $this->redirectToRoute('app_event_show', ['id' => $event->getId()]);
     }
 
-    #[IsGranted('ROLE_ORGANISER')]
+    #[Route('/event/{id}/remove-attendee/{attendeeId}', name: 'app_event_remove_attendee', requirements: ['id' => '\d+', 'attendeeId' => '\d+'])]
+    public function removeAttendee(Event $event, int $attendeeId, RegistrationRepository $regRepo, EntityManagerInterface $em): Response
+    {
+        $user = $this->getUser();
+
+        // Seul le propriétaire peut supprimer les participants
+        if ($event->getOrganiser() !== $user) {
+            throw $this->createAccessDeniedException('Vous n\'êtes pas l\'organisateur de cet événement');
+        }
+
+        // Chercher l'inscription à supprimer
+        $registration = $regRepo->findOneBy([
+            'event' => $event,
+            'member' => $attendeeId,
+        ]);
+
+        if ($registration) {
+            $em->remove($registration);
+            $em->flush();
+        }
+
+        return $this->redirectToRoute('app_event_update', ['id' => $event->getId()]);
+    }
+
     #[Route('/event/{id}/update',
         requirements: ['id' => '\d+'])]
     public function update(
@@ -138,9 +138,8 @@ final class EventController extends AbstractController
         $form = $this->createForm(EventType::class, $event);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $em->flush();
 
-            return $this->redirectToRoute('app_event_show', ['id' => $event->getId()]);
+            return $this->EventImageGestion($form, $event, $em);
         }
 
         return $this->render(
@@ -152,7 +151,6 @@ final class EventController extends AbstractController
         );
     }
 
-    #[IsGranted('ROLE_ORGANISER')]
     #[Route('/event/create')]
     public function create(
         Request $request,
@@ -163,9 +161,8 @@ final class EventController extends AbstractController
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $em->persist($event);
-            $em->flush();
 
-            return $this->redirectToRoute('app_event_show', ['id' => $event->getId()]);
+            return $this->EventImageGestion($form, $event, $em);
         }
 
         return $this->render(
@@ -177,7 +174,6 @@ final class EventController extends AbstractController
         );
     }
 
-    #[IsGranted('ROLE_ORGANISER')]
     #[Route('/event/{id}/delete',
         requirements: ['id' => '\d+'])]
     public function delete(
@@ -269,5 +265,53 @@ final class EventController extends AbstractController
         }
 
         return $this->json($calendarEvents);
+    }
+
+    #[Route('/event/my-events', name: 'app_event_my_events')]
+    public function myEvents(EventRepository $eventRepository, RegistrationRepository $regRepo): Response
+    {
+        $user = $this->getUser();
+
+        if (!$user) {
+            return $this->redirectToRoute('app_login');
+        }
+
+        $organizedEvents = $eventRepository->findBy(['organiser' => $user]);
+
+        $registrations = $regRepo->findBy(['member' => $user]);
+        $attendingEvents = [];
+        foreach ($registrations as $registration) {
+            $attendingEvents[] = $registration->getEvent();
+        }
+
+        return $this->render('event/my_events.html.twig', [
+            'organizedEvents' => $organizedEvents,
+            'attendingEvents' => $attendingEvents,
+        ]);
+    }
+
+    /**
+     * @param FormInterface $form
+     * @param Event                                 $event
+     * @param EntityManagerInterface                $em
+     * @return RedirectResponse
+     */
+    public function EventImageGestion(FormInterface $form, Event $event, EntityManagerInterface $em): RedirectResponse
+    {
+        $images = $form->get('images')->getData();
+
+        foreach ($images as $imageFile) {
+            $eventImage = new EventImage();
+
+            $eventImage->setImage(file_get_contents($imageFile->getPathname()));
+            $eventImage->setMimeType($imageFile->getMimeType());
+
+            $event->addImage($eventImage);
+
+            $em->persist($eventImage);
+        }
+        $em->flush();
+
+        return $this->redirectToRoute('app_event_show', ['id' => $event->getId()]);
     }
 }

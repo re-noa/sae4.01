@@ -8,12 +8,12 @@
             <h1 class="text-white text-center display-4 fw-bold mb-5">Bienvenue chez Sacrée Tech</h1>
             <div class="row">
                 <div class="col-lg-6 mb-4 mb-lg-0">
-                    <div class="red-box">
+                    <div class="white-box">
                         Sacrée Tech est une association qui a pour but de rassembler les passionnés de technologie.
                     </div>
                 </div>
                 <div class="col-lg-6 d-flex align-items-end justify-content-end" style="min-height: 300px;">
-                    <div class="red-box mt-5 mt-lg-0">
+                    <div class="white-box mt-5 mt-lg-0">
                         Nous proposons des évènements qui nous permettent de vous rencontrer et de partager notre intérêt commun pour ce domaine.
                     </div>
                 </div>
@@ -21,15 +21,82 @@
         </div>
     </div>
 
+    {% if upcomingEvents|length > 0 %}
+        <section class="my-5">
+            <h2 class="section-title-lines text-center">Prochains événements</h2>
+            <div class="row justify-content-center g-4 mt-4">
+                {% for event in upcomingEvents %}
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <a href="{{ path('app_event_show', {id: event.id}) }}" class="text-decoration-none">
+                            <div class="card shadow-theme hover-card border-0 clickable-card">
+                                <div class="card-body d-flex flex-column p-4">
+                                    <h5 class="fw-bold text-primary-red">{{ event.name }}</h5>
+                                    <p class="text-muted mb-1">
+                                        <i class="bi bi-calendar-event me-1"></i>
+                                        {{ event.dateEvent|date('d/m/Y') }}
+                                        — {{ event.startTime|date('H:i') }}
+                                        {% if event.endTime %} à {{ event.endTime|date('H:i') }}{% endif %}
+                                    </p>
+                                    <p class="text-muted mb-2">
+                                        <i class="bi bi-geo-alt me-1"></i> {{ event.address }}, {{ event.city }}
+                                    </p>
+                                    <p class="description-fixed text-dark">{{ event.description }}</p>
+                                    <span class="badge mt-auto align-self-start" style="background-color: var(--primary-red);">
+                                        {{ event.typeEvent.value|capitalize }}
+                                    </span>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
     <section class="text-center my-5">
-        <h2 class="section-title-lines">NOS ÉVÈNEMENTS</h2>
-        <p>
-            Nous organisons deux types d’évènements : les <strong>meetups</strong> et les <strong>apéros</strong>.
-        </p>
-        <p>
-            Pour en savoir plus, veuillez accéder aux pages
-            <a href="{{ path('app_event', {type: 'meetup'}) }}" class="link-event">meetups</a> ou
-            <a href="{{ path('app_event', {type: 'apero'}) }}" class="link-event">apéros</a>
-        </p>
+        <h2 class="section-title-lines">
+            Nous organisons deux types d’évènements
+        </h2>
+
+        <p class="mt-3">Pour en savoir plus, veuillez accéder aux pages :</p>
+
+        <div class="row justify-content-center g-4 mt-4">
+
+            <div class="col-12 col-md-5">
+                <a href="{{ path('app_event', {type: 'meetup'}) }}" class="link-event">
+                    <div class="card card-home shadow-theme hover-card border-0 p-4">
+
+                        <div class="event-card-header d-flex align-items-center mb-3">
+                            <img src="{{ asset('img/home/meeting.png') }}" alt="Meetup" class="event-card-img me-3">
+                            <h3 class="event-card-title m-0">Les Meetups</h3>
+                        </div>
+
+                        <p class="event-card-text">
+                            Des rencontres autour de sujets tech, des échanges, des discussions et du partage entre passionnés.
+                        </p>
+
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-12 col-md-5">
+                <a href="{{ path('app_event', {type: 'apero'}) }}" class="link-event">
+                    <div class="card card-home shadow-theme hover-card border-0 p-4">
+
+                        <div class="event-card-header d-flex align-items-center mb-3">
+                            <img src="{{ asset('img/home/apero.png') }}" alt="Apéro" class="event-card-img me-3">
+                            <h3 class="event-card-title m-0">Les Apéros</h3>
+                        </div>
+
+                        <p class="event-card-text">
+                            Un moment convivial pour échanger librement autour d’un verre et rencontrer la communauté.
+                        </p>
+
+                    </div>
+                </a>
+            </div>
+
+        </div>
+
     </section>
 {% endblock %}

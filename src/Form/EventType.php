@@ -3,14 +3,17 @@
 namespace App\Form;
 
 use App\Entity\Event;
+use App\Entity\ForumTopic;
 use App\Entity\Member;
 use App\Entity\Sponsor;
+use App\Entity\Tag;
 use App\Enum\TypeEvent;
 use Doctrine\ORM\EntityRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\TimeType;
@@ -63,7 +66,6 @@ class EventType extends AbstractType
             ])
             ->add('organiser', EntityType::class, [
                 'class' => Member::class,
-                'mapped' => false,
                 'label' => 'Organisateur',
                 'placeholder' => 'Choisir un organisateur',
                 'choice_label' => function (Member $member) {
@@ -87,6 +89,38 @@ class EventType extends AbstractType
                 'query_builder' => function (EntityRepository $entityRepository) {
                     return $entityRepository->createQueryBuilder('c')
                         ->orderBy('c.name', 'ASC');
+                },
+            ])
+            ->add('images', FileType::class, [
+                'label' => 'Images',
+                'mapped' => false,
+                'multiple' => true,
+                'required' => false,
+            ])
+            ->add('tags', EntityType::class, [
+                'class' => Tag::class,
+                'choice_label' => 'name',
+                'label' => 'Technologies / Langages',
+                'multiple' => true,
+                'expanded' => true,
+                'by_reference' => false,
+                'required' => false,
+                'query_builder' => function (EntityRepository $entityRepository) {
+                    return $entityRepository->createQueryBuilder('t')
+                        ->orderBy('t.name', 'ASC');
+                },
+            ])
+            ->add('forum', EntityType::class, [
+                'class' => ForumTopic::class,
+                'choice_label' => 'title',
+                'label' => 'Forum associé',
+                'required' => false,
+                'placeholder' => 'Sélectionner un forum',
+                'query_builder' => function (EntityRepository $entityRepository) {
+                    return $entityRepository->createQueryBuilder('f')
+                        ->leftJoin('App\Entity\Event', 'e', 'WITH', 'e.forum = f.id')
+                        ->where('e.id IS NULL')
+                        ->orderBy('f.title', 'ASC');
                 },
             ])
         ;

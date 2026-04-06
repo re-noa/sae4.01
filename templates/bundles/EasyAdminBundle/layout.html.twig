@@ -1,0 +1,18 @@
+{% extends '@!EasyAdmin/layout.html.twig' %}
+
+{% block head_favicon %}
+    <link rel="icon" type="image/x-icon" href="{{ asset('logo.ico') }}">
+{% endblock %}
+
+{% block header_logo %}
+    <a class="logo" title="{{ ea.dashboardTitle|striptags }}" href="{{ path('app_home') }}">
+        <img src="{{ asset('img/logo.png') }}" alt="Logo" style="height:32px; margin-right:8px;"> {{ ea.dashboardTitle|raw }}
+    </a>
+{% endblock %}
+
+{% block responsive_header_logo %}
+    <a class="responsive-logo" title="{{ ea.dashboardTitle|striptags }}" href="{{ path('app_home') }}">
+        <img src="{{ asset('img/logo.png') }}" alt="Logo" style="height:28px; margin-right:6px;">
+        {{ ea.dashboardTitle|raw }}
+    </a>
+{% endblock %}

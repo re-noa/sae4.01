@@ -14,13 +14,11 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
-use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class MemberController extends AbstractController
 {
     // Liste des membres (Réservé aux admins)
     #[Route('/member', name: 'app_member_index')]
-    #[IsGranted('ROLE_ADMIN')]
     public function index(MemberRepository $memberRepository): Response
     {
         return $this->render('member/index.html.twig', [
@@ -64,7 +62,6 @@ final class MemberController extends AbstractController
 
     // Détails d'un membre
     #[Route('/member/{id}', name: 'app_member_show')]
-    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     public function show(Member $member, RegistrationRepository $registrationRepository): Response
     {
         if (!$this->isGranted('ROLE_ADMIN') && $this->getUser()->getUserIdentifier() !== $member->getUserIdentifier()) {
@@ -83,7 +80,6 @@ final class MemberController extends AbstractController
 
     // Édition d'un membre existant
     #[Route('/member/{id}/edit', name: 'app_member_edit', requirements: ['id' => Requirement::DIGITS])]
-    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     public function edit(Request $request, Member $member, EntityManagerInterface $entityManager): Response
     {
         if ($this->getUser()->getId() !== $member->getId()) {
@@ -114,7 +110,6 @@ final class MemberController extends AbstractController
     }
 
     #[Route('/member/{id}/change-password', name: 'app_member_change_password', requirements: ['id' => Requirement::DIGITS], methods: ['GET', 'POST'])]
-    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     public function changePassword(Request $request, Member $member, UserPasswordHasherInterface $userPasswordHasher, EntityManagerInterface $entityManager): Response
     {
         if ($this->getUser()->getId() !== $member->getId()) {
@@ -145,7 +140,6 @@ final class MemberController extends AbstractController
     }
 
     #[Route('/member/{id}/delete', name: 'app_member_delete', requirements: ['id' => Requirement::DIGITS], methods: ['GET', 'POST'])]
-    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     public function delete(Member $member, Request $request, EntityManagerInterface $entityManager): Response
     {
         $currentUser = $this->getUser();

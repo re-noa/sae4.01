@@ -4,10 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\Event;
 use App\Enum\TypeEvent;
-use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
-use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
-use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateField;
@@ -17,7 +14,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextEditorField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TimeField;
 
-class EventCrudController extends AbstractCrudController
+class EventCrudController extends BaseCrudController
 {
     public static function getEntityFqcn(): string
     {
@@ -26,17 +23,11 @@ class EventCrudController extends AbstractCrudController
 
     public function configureCrud(Crud $crud): Crud
     {
+        $crud = parent::configureCrud($crud);
+
         return $crud
             ->setEntityLabelInSingular('Événement')
             ->setEntityLabelInPlural('Événements')
-        ;
-    }
-
-    public function configureActions(Actions $actions): Actions
-    {
-        return $actions
-            ->add(Crud::PAGE_NEW, Action::INDEX)
-            ->add(Crud::PAGE_EDIT, Action::INDEX)
         ;
     }
 
@@ -54,7 +45,16 @@ class EventCrudController extends AbstractCrudController
         yield TimeField::new('endTime', 'Heure de fin');
         yield IntegerField::new('maxNPeople', 'Nb Max Personnes');
         yield TextEditorField::new('description');
-        yield TextField::new('organiser', 'Organisateur');
+        yield AssociationField::new('organiser', 'Organisateur')
+            ->setFormTypeOption('choice_label', function ($member) {
+                return strtoupper($member->getLastname()).' '.$member->getFirstname();
+            })
+            ->setQueryBuilder(function ($qb) {
+                $alias = $qb->getRootAliases()[0];
+
+                return $qb->andWhere("$alias.roles LIKE :role")
+                    ->setParameter('role', '%ROLE_ORGANISER%');
+            });
         yield AssociationField::new('sponsors', 'Sponsors')
             ->setFormTypeOption('choice_label', 'name');
     }

@@ -1,9 +1,7 @@
 security:
     role_hierarchy:
         ROLE_ORGANISER: ROLE_USER
-
         ROLE_ADMIN: ROLE_ORGANISER
-
 
     # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
     password_hashers:
@@ -45,6 +43,66 @@ security:
     # Easy way to control access for large sections of your site
     # Note: Only the *first* access control that matches will be used
     access_control:
+        # Public pages
+        - { path: ^/(login|register|reset-password), roles: PUBLIC_ACCESS }
+
+        # Public API (to review)
+        - { path: ^/event/api, roles: PUBLIC_ACCESS }
+
+        # Public event browsing
+        - { path: ^/event$, roles: PUBLIC_ACCESS }
+        - { path: ^/event/\d+$, roles: PUBLIC_ACCESS }
+        - { path: ^/event/calendar, roles: PUBLIC_ACCESS }
+        - { path: ^/event/map, roles: PUBLIC_ACCESS }
+
+        # Event registration / unregistration
+        - { path: ^/event/\d+/(register|unregister), roles: ROLE_USER }
+
+        # Event management
+        - { path: ^/event/(create|\d+/update|\d+/delete), roles: ROLE_ORGANISER }
+
+        # Submit feedback
+        - { path: ^/event/\d+/feedback$, roles: ROLE_USER }
+
+        # Delete feedback
+        - { path: ^/feedback/\d+/delete$, roles: ROLE_USER }
+
+        # Create a forum topic
+        - { path: ^/forum/new$, roles: ROLE_USER }
+
+        # Reply to a forum topic
+        - { path: ^/forum/\d+$, roles: ROLE_USER, methods: [ POST ] }
+
+        # Delete forum post (organiser only)
+        - { path: ^/forum/post/\d+/delete$, roles: ROLE_USER }
+
+        # Delete forum topic (organiser only)
+        - { path: ^/forum/topic/\d+/delete$, roles: ROLE_USER }
+
+        # Member list (Admin only)
+        - { path: ^/member$, roles: ROLE_ADMIN }
+
+        # View own account
+        - { path: ^/member/\d+$, roles: ROLE_USER, methods: [ GET ] }
+
+        # Edit own account
+        - { path: ^/member/\d+/edit$, roles: ROLE_USER }
+
+        # Change password
+        - { path: ^/member/\d+/change-password$, roles: ROLE_USER }
+
+        # Delete own account
+        - { path: ^/member/\d+/delete$, roles: ROLE_USER }
+
+        # Report a post (forum reply)
+        - { path: ^/post/\d+/report$, roles: ROLE_USER }
+
+        # Sponsor management
+        - { path: ^/sponsor/new$, roles: ROLE_ORGANISER }
+        - { path: ^/sponsor/\d+/edit$, roles: ROLE_ORGANISER }
+        - { path: ^/sponsor/\d+/delete$, roles: ROLE_ORGANISER }
+
+        # Admin area
         - { path: ^/admin, roles: ROLE_ADMIN }
         # - { path: ^/profile, roles: ROLE_USER }
 

@@ -29,8 +29,25 @@ class ForumTopic
     #[ORM\JoinColumn(nullable: false)]
     private ?Member $author = null;
 
-    #[ORM\OneToMany(mappedBy: 'topic', targetEntity: ForumPost::class, orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: ForumPost::class, mappedBy: 'topic', orphanRemoval: true)]
     private Collection $posts;
+
+    #[ORM\ManyToOne(inversedBy: 'topics')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?ForumCategory $category = null;
+
+    #[ORM\OneToOne(mappedBy: 'forum', targetEntity: Event::class)]
+    private ?Event $event = null;
+
+    public function getCategory(): ?ForumCategory
+    {
+        return $this->category;
+    }
+
+    public function setCategory(?ForumCategory $category): void
+    {
+        $this->category = $category;
+    }
 
     public function __construct()
     {
@@ -117,6 +134,18 @@ class ForumTopic
                 $post->setTopic(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getEvent(): ?Event
+    {
+        return $this->event;
+    }
+
+    public function setEvent(?Event $event): static
+    {
+        $this->event = $event;
 
         return $this;
     }
