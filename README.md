@@ -5,10 +5,7 @@ Ce dépôt contient l'application **Sacretech**, une plateforme communautaire d�
 ## Auteurs
 
 - re0055 - Noa RE
-- gros0067 - Nathan GROSS
-- math0097 - Antoine MATHIEU
-- jeud0004 - Mathis JEUDI
-- very0006 - Raphael VERY
+- 4 camarades de classe anonymisés
 
 ## Sommaire
 1. [Accès rapide](#accès-rapide-)
@@ -24,7 +21,7 @@ Ce dépôt contient l'application **Sacretech**, une plateforme communautaire d�
 
 Assurez-vous d'avoir installé les outils suivants sur votre ordinateur :
 
-1. **PHP** (version 8.2 ou supérieure) : 
+1. **PHP** (version 8.2 ou supérieure) :
    * **Windows :** Téléchargez [Laragon](https://laragon.org/download/) ou [WampServer](https://www.wampserver.com/).
    * **Mac :** Utilisez [Herd](https://herd.laravel.com) ou via Homebrew (`brew install php`).
    * **Linux :** `sudo apt install php8.2`
